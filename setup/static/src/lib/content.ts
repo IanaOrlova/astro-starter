@@ -5,6 +5,8 @@ import * as home from '../data/home';
 import { settings } from '../data/settings';
 import type { HomePageData, SeoData, SettingsData } from './types';
 
+export { fallbackTexts } from '../data/settings';
+
 export async function getSettings(): Promise<SettingsData> {
   return settings;
 }

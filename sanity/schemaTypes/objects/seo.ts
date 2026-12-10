@@ -12,7 +12,6 @@ export const seo = defineType({
       title: 'Заголовок для Google',
       description: 'Показується у вкладці браузера та в результатах пошуку. Оптимально 50–60 символів.',
       type: 'string',
-      validation: (rule) => rule.max(70).warning('Google обріже заголовок, довший за ~60 символів'),
     }),
     defineField({
       name: 'metaDescription',
@@ -20,7 +19,6 @@ export const seo = defineType({
       description: 'Текст під заголовком у результатах пошуку. Оптимально 120–160 символів.',
       type: 'text',
       rows: 3,
-      validation: (rule) => rule.max(180).warning('Google обріже опис, довший за ~160 символів'),
     }),
     imageField({
       name: 'ogImage',

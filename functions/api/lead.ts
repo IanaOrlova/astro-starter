@@ -7,8 +7,9 @@
 //                     read on every submission, so they change without a rebuild; without a CMS: none).
 //                     Without a verified domain Resend delivers only to the Resend account email.
 //   LEAD_EMAIL_FROM — sender; default "Site <onboarding@resend.dev>" (works without a domain)
-// Spam protection: a honeypot field and a minimum fill time. Both signs — dropped as a bot; one sign — sent,
-// marked in the subject, so a real person is never lost (autofill can fill the trap or be fast) and a simple per-IP rate limit. Dropped and marked submissions are logged
+// Spam protection: a honeypot field, a minimum fill time and a simple per-IP rate limit. Both signs (trap + speed) —
+// dropped as a bot; one sign — sent, marked in the subject, so a real person is never lost (autofill can fill the trap,
+// a person can be fast). Dropped and marked submissions are logged
 // (Cloudflare → Workers & Pages → the project → Functions → Logs), without personal data.
 // Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
 
@@ -164,7 +165,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     return json({ ok: false, error: 'config' }, 500);
   }
 
-  const source = FORM_TITLES[formName] ?? formName ?? 'Сайт';
+  const source = FORM_TITLES[formName] ?? (formName || 'Сайт');
   const rows = FIELDS.filter(([name]) => field(name)).map(([name, label]) => [label, field(name)]);
   const page = pageAddress(field('page'), request);
   const preview = ['name', 'phone', 'email'].map(field).filter(Boolean).join(', ');

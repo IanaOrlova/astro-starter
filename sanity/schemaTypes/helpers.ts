@@ -1,4 +1,5 @@
 import { defineField } from 'sanity';
+import { apiVersion } from '../env';
 
 /** Section color themes: the modes of the Figma "Color" collection (src/styles/tokens/theme.css) */
 export const SECTION_THEMES = ['default', 'light', 'dark'] as const;
@@ -58,13 +59,24 @@ export function imageField({ name, title, description, group, required = false }
     ],
     validation: (rule) => {
       const base = required ? rule.required().error('Додайте фото') : rule;
-      return base.custom((image) => {
+      return base.custom(async (image, context) => {
         const ref = (image as { asset?: { _ref?: string } } | undefined)?.asset?._ref;
         if (!ref) return true;
         // _ref format: image-<id>-<width>x<height>-<format>
         const [width] = (ref.split('-')[2] ?? '').split('x').map(Number);
-        return width > 5000
-          ? { message: 'Файл дуже великий — краще завантажити фото до 5000 px завширшки', level: 'warning' }
+        if (width > 5000) {
+          return { message: 'Файл дуже великий — краще завантажити фото до 5000 px завширшки', level: 'warning' };
+        }
+        // The file size is not in the reference: read it from the asset document
+        const size = await context
+          .getClient({ apiVersion })
+          .fetch<number | null>('*[_id == $id][0].size', { id: ref })
+          .catch(() => null);
+        return size && size > 5 * 1024 * 1024
+          ? {
+              message: 'Файл важчий за 5 МБ — сайт завантажуватиметься повільніше. Стисніть фото перед завантаженням',
+              level: 'warning',
+            }
           : true;
       });
     },

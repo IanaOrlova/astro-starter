@@ -152,6 +152,20 @@ const items = nav.filter((item) => item.label && item.href);
       border-radius: var(--border-radius-xs);
       background-color: var(--icon-default-clay-light);
       color: var(--text-link-default);
+      transition:
+        color var(--duration-fast) var(--ease-out),
+        transform var(--duration-fast) var(--ease-out);
+    }
+
+    /* Same states as the header links and buttons: hover color, a slight press */
+    @media (hover: hover) {
+      .header_burger:hover {
+        color: var(--text-link-hover);
+      }
+    }
+
+    .header_burger:active {
+      transform: scale(0.94);
     }
 
     .header_burger-line {
@@ -176,10 +190,11 @@ const items = nav.filter((item) => item.label && item.href);
       transform: translateY(calc(-7 / 16 * 1rem * var(--fluid-scale))) rotate(-45deg);
     }
 
-    /* Menu (menu in Figma): full screen under the header */
+    /* Menu (menu in Figma): full screen under the header. --header-height is the real header height
+       measured by lenis-menu.js; the design height is the fallback before the script runs */
     .header_menu {
       position: fixed;
-      inset: calc(80 / 16 * 1rem * var(--fluid-scale)) 0 0;
+      inset: var(--header-height, calc(80 / 16 * 1rem * var(--fluid-scale))) 0 0;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -229,7 +244,7 @@ const items = nav.filter((item) => item.label && item.href);
       }
 
       .header_menu {
-        inset: calc(72 / 16 * 1rem * var(--fluid-scale)) 0 0;
+        inset: var(--header-height, calc(72 / 16 * 1rem * var(--fluid-scale))) 0 0;
       }
     }
   }

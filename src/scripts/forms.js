@@ -67,7 +67,7 @@ export function initializeForm(form) {
 
   const buttonTextEl = submitButton.querySelector('span');
   const originalSubmitText = buttonTextEl ? buttonTextEl.textContent : '';
-  const loadingText = submitButton.getAttribute('data-waiting-text') || 'Waiting...';
+  const loadingText = submitButton.getAttribute('data-waiting-text') || originalSubmitText; // no waiting text: the button keeps its own
 
   const resetSubmitButton = function () {
     submitButton.style.pointerEvents = 'auto';

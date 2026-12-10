@@ -8,12 +8,24 @@ import * as home from '../data/home';
 import { settings as settingsContent } from '../data/settings';
 import type { HomePageData, SeoData, SettingsData } from './types';
 
+export { fallbackTexts } from '../data/settings';
+
 /** A section's data from Sanity, or the design content while the section is missing there */
 export function withDefaults<T extends object>(data: T | undefined | null, defaults: T): T {
   return data ?? defaults;
 }
 
-export async function getSettings(): Promise<SettingsData> {
+// Pages, the layout, llms.txt and the manifest all need the settings: the build fetches them once and shares
+// the result. In dev every request reads Sanity again, so edits in Studio show up on reload.
+let settingsRequest: Promise<SettingsData> | undefined;
+
+export function getSettings(): Promise<SettingsData> {
+  if (import.meta.env.DEV) return loadSettings();
+  settingsRequest ??= loadSettings();
+  return settingsRequest;
+}
+
+async function loadSettings(): Promise<SettingsData> {
   const data = await fetchSettings();
   if (!data) return settingsContent;
   return {

@@ -6,6 +6,7 @@ import Button from '../ui/Button.astro';
 import Input from '../ui/Input.astro';
 import RadioGroup from '../ui/RadioGroup.astro';
 import type { LeadFormData } from '../../lib/types';
+import { fallbackTexts } from '../../lib/content';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   /** Form name: goes to the email subject (functions/api/lead.ts) and shows where the submission came from */
@@ -107,7 +108,7 @@ const id = (field: string) => `${formName}-${field}`;
       variant="primary"
       class="lead-form_submit"
       data-submit-button="true"
-      data-waiting-text={waitingText}
+      data-waiting-text={waitingText || fallbackTexts.sending}
     />
   </form>
 
@@ -152,7 +153,6 @@ const id = (field: string) => `${formName}-${field}`;
       min-height: var(--form-height, auto);
     }
 
-    /* Visually hidden without moving off-screen (an offset would add horizontal scroll in the modal) */
     /* Not rendered at all: browser autofill skips hidden fields (a 1px "visually hidden" trap got autofilled
        and real leads were marked as spam). Simple bots read the HTML without CSS and still fill it in. */
     .lead-form_trap {

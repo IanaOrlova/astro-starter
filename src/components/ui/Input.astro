@@ -2,6 +2,8 @@
 // Form field from Figma (input field): input or textarea, a hidden label, an error message.
 // Validation attributes (data-form-required) — for src/scripts/forms.js.
 // Any other attributes go to the root element (.field)
+import { fallbackTexts } from '../../lib/content';
+
 interface Props extends Omit<astroHTML.JSX.HTMLAttributes, 'inputmode'> {
   id: string;
   name: string;
@@ -33,6 +35,9 @@ const {
   class: className,
   ...rest
 } = Astro.props;
+// A required field always gets a message, even when its text is left empty (src/data/settings.ts → fallbackTexts)
+const emptyText = error || fallbackTexts.fieldRequired;
+const invalidText = errorInvalid || (type === 'email' ? fallbackTexts.emailInvalid : undefined);
 const validation = required ? ({ 'data-form-required': '', 'aria-required': 'true' } as const) : {};
 ---
 
@@ -54,15 +59,15 @@ const validation = required ? ({ 'data-form-required': '', 'aria-required': 'tru
       {...validation}
     />
   )}
-  {required && error && (
+  {required && (
     <p
       class="field_error caption"
       data-form-error
       data-form-error-for={id}
-      data-error-empty={error}
-      data-error-invalid={errorInvalid}
+      data-error-empty={emptyText}
+      data-error-invalid={invalidText}
     >
-      {error}
+      {emptyText}
     </p>
   )}
 </div>

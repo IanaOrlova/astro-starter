@@ -4,6 +4,7 @@
 // Opened by any element with data-modal-open="request-popup".
 import Modal from '../ui/Modal.astro';
 import LeadForm from './LeadForm.astro';
+import { fallbackTexts } from '../../lib/content';
 import type { LeadFormData } from '../../lib/types';
 
 interface Props {
@@ -15,7 +16,13 @@ interface Props {
 const { title, text, form } = Astro.props;
 ---
 
-<Modal id="request-popup" class="request-modal" aria-labelledby={title ? 'request-modal-title' : undefined}>
+{/* An emptied title in Sanity still leaves the dialog a name for screen readers */}
+<Modal
+  id="request-popup"
+  class="request-modal"
+  aria-labelledby={title ? 'request-modal-title' : undefined}
+  aria-label={title ? undefined : fallbackTexts.requestPopupLabel}
+>
   <div class="request-modal_inner">
     <div class="request-modal_head">
       {title && (

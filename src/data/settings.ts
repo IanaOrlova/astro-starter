@@ -47,3 +47,12 @@ export const settings = {
     failText: 'Не вдалося надіслати заявку. Перевірте з’єднання з інтернетом і спробуйте ще раз.',
   },
 } satisfies SettingsData;
+
+// Built-in texts for when the matching text is left empty (an emptied field in Sanity, or none in src/data):
+// a required field still explains its error, the dialog still has a name for screen readers.
+export const fallbackTexts = {
+  fieldRequired: 'Заповніть це поле',
+  emailInvalid: 'Вкажіть коректний email',
+  sending: 'Надсилаємо…',
+  requestPopupLabel: 'Залишити заявку',
+};
