@@ -1,0 +1,12 @@
+---
+// Home page: sections in the order of the design. Data — the content layer (lib/content.ts).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Intro from '../components/sections/Intro.astro';
+import { getHomePage } from '../lib/content';
+
+const page = await getHomePage();
+---
+
+<BaseLayout title="Головна" seo={page.seo}>
+  <Intro data={page.intro} id="intro" />
+</BaseLayout>

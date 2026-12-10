@@ -1,0 +1,157 @@
+/* Text styles (Figma Text Styles). The tag is for SEO, the class is for the look
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
+
+@layer typography {
+  /* Figma: desktop/h1 */
+  .title-h1 {
+    font-family: var(--font-primary);
+    font-size: var(--font-h1);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+
+  /* Figma: desktop/h2 */
+  .title-h2 {
+    font-family: var(--font-primary);
+    font-size: var(--font-h2);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  /* Figma: desktop/h3 */
+  .title-h3 {
+    font-family: var(--font-primary);
+    font-size: var(--font-h3);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  /* Figma: desktop/h4 */
+  .title-h4 {
+    font-family: var(--font-primary);
+    font-size: var(--font-h4);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: normal;
+  }
+
+  /* Figma: desktop/h5 */
+  .title-h5 {
+    font-family: var(--font-primary);
+    font-size: var(--font-h5);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: normal;
+  }
+
+  /* Figma: desktop/body lg */
+  .body-lg {
+    font-family: var(--font-primary);
+    font-size: var(--font-body-lg);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  /* Figma: desktop/body md caps */
+  .body-md-caps {
+    font-family: var(--font-primary);
+    font-size: var(--font-body-md);
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* Figma: desktop/body md */
+  .body-md {
+    font-family: var(--font-primary);
+    font-size: var(--font-body-md);
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: normal;
+  }
+
+  /* Figma: desktop/body sm */
+  .body-sm {
+    font-family: var(--font-primary);
+    font-size: var(--font-body-sm);
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: normal;
+  }
+
+  /* Figma: desktop/body sm CAPS */
+  .body-sm-caps {
+    font-family: var(--font-primary);
+    font-size: var(--font-body-sm);
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: normal;
+    text-transform: uppercase;
+  }
+
+  /* Figma: desktop/body 2 sm */
+  .body-2-sm {
+    font-family: var(--font-secondary);
+    font-size: var(--font-button);
+    font-weight: 400;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+  }
+
+  /* Figma: desktop/body sm secondary */
+  .body-sm-secondary {
+    font-family: var(--font-secondary);
+    font-size: var(--font-body-sm);
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: normal;
+  }
+
+  /* Figma: desktop/link */
+  .link {
+    font-family: var(--font-primary);
+    font-size: var(--font-link);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+
+  /* Figma: desktop/button */
+  .button_text {
+    font-family: var(--font-primary);
+    font-size: var(--font-button);
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
+
+  /* Figma: desktop/placeholder */
+  .placeholder {
+    font-family: var(--font-primary);
+    font-size: var(--font-placeholder);
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: normal;
+  }
+
+  /* Figma: desktop/caption */
+  .caption {
+    font-family: var(--font-primary);
+    font-size: var(--font-caption);
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: normal;
+  }
+}

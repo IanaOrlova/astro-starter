@@ -1,0 +1,505 @@
+/* Global styles: layer order, reset, base styles, utilities.
+   Ported from Webflow (_source/style.css) following .claude/rules/naming.md and css.md.
+
+   Cascade layers (@layer): the lower in the list, the stronger, regardless of selector specificity.
+   That is why utilities override component styles without !important. The order is the same for every project:
+     tokens      variables (:root, [data-theme])
+     reset       browser style reset
+     base        base tag styles, focus, scrollbar
+     vendor      third-party library CSS (Lenis, Swiper…) — weaker than our components
+     typography  Figma text styles (.title-h1…, .body-*)
+     components  .container and components' <style is:global> (wrapped in @layer components)
+     utilities   utilities (.flex-v, .gap-*, .text-default-secondary…) */
+@layer tokens, reset, base, vendor, typography, components, utilities;
+
+@import './fluid.css';
+@import './tokens/index.css';
+
+/* Animations — one set for the whole project */
+@layer tokens {
+  :root {
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --duration-fast: 0.2s;
+    --duration-base: 0.4s;
+    --duration-slow: 0.8s;
+  }
+}
+
+/* =========================================================
+   Reset
+   ========================================================= */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-primary, system-ui, sans-serif);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  blockquote,
+  label {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    text-wrap: inherit;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  ul,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  figure {
+    margin: 0;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    color: inherit;
+    font: inherit;
+    text-decoration: inherit;
+    touch-action: manipulation;
+  }
+
+  button {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  input,
+  textarea,
+  select {
+    margin: 0;
+  }
+}
+
+/* =========================================================
+   Base styles
+   ========================================================= */
+@layer base {
+  /* Page wrapper: clip, not hidden — so position: sticky works */
+  .wrapper {
+    overflow: clip;
+  }
+
+  /* Links inside text elements are underlined */
+  :is(h1, h2, h3, h4, h5, h6, p) a {
+    text-decoration: underline;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Images are not draggable */
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  /* Line breaks: paragraphs don't end with one short word. Headings keep the browser's default
+     wrapping (balance was tried and dropped: it moved the breaks away from the design). */
+  :is(p, li, blockquote) {
+    text-wrap: pretty;
+  }
+
+  /* Windows high contrast mode (forced colors) drops backgrounds and shadows, so a button with
+     only a fill turns into bare text. A transparent outline is invisible normally and becomes
+     a visible frame there. Declared before the focus rules so they still win. */
+  @media (forced-colors: active) {
+    button {
+      outline: 1px solid transparent;
+      outline-offset: -1px;
+    }
+  }
+
+  /* Focus: no outline for the mouse, a visible one for the keyboard */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Input autofill — in the input token colors.
+     !important here is an exception: we override the browser's own autofill styles */
+  input:-webkit-autofill,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 100vmax var(--input-bg-default, #fff) inset !important;
+    box-shadow: 0 0 0 100vmax var(--input-bg-default, #fff) inset !important;
+    -webkit-text-fill-color: var(--input-text-filled, currentColor) !important;
+  }
+
+  /* Rich text: no top margin on the first element and no bottom margin on the last */
+  [data-rich-text] > :first-child {
+    margin-top: 0;
+  }
+
+  [data-rich-text] > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* Scroll lock without content jump */
+  html {
+    scrollbar-gutter: stable;
+    /* Anchors stop below the fixed header (--header-height is set by lenis-menu.js) */
+    scroll-padding-top: var(--header-height, 0px);
+  }
+
+  /* Scrollbar — colors from tokens (per design) */
+  ::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background-color: var(--scrollbar-track, transparent);
+    border-radius: calc(20 / 16 * 1rem);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb, currentColor);
+    border-radius: calc(20 / 16 * 1rem);
+  }
+
+  /* Reduced motion. !important here is an exception: inside layers, !important from a lower layer
+     beats all higher ones, so it turns off any component's animations */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* =========================================================
+   Third-party libraries
+   ========================================================= */
+@layer vendor {
+  /* Lenis: recommended styles */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis:not(.lenis-autoToggle).lenis-stopped {
+    overflow: clip;
+  }
+
+  .lenis [data-lenis-prevent],
+  .lenis [data-lenis-prevent-wheel],
+  .lenis [data-lenis-prevent-touch] {
+    overscroll-behavior: contain;
+  }
+}
+
+/* =========================================================
+   Utilities
+   ========================================================= */
+@layer utilities {
+  /* --- Scroll parallax (desktop only) ---
+     [data-parallax] drifts while its section passes through the screen: from +distance to −distance.
+     The distance is set by the component: --parallax-x / --parallax-y (fluid sizes).
+     Pure CSS (scroll-driven animation): browsers without support, tablet / mobile and reduced motion get a static image.
+     Uses `translate`, so it combines with an element's own `transform`.
+     Ancestors must cut overflow with `overflow: clip`, never `hidden`: hidden makes a scroll container,
+     the timeline binds to it instead of the page and the element stops moving. */
+  @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      /* Two rules on purpose: in one rule the build minifier folds animation-timeline into
+         the animation shorthand ("animation: … view()"), which browsers reject — and the parallax stops.
+         The timeline rule is more specific, so the shorthand's reset doesn't override it. */
+      :where([data-parallax]) {
+        animation: parallax linear both;
+      }
+
+      [data-parallax] {
+        animation-timeline: view();
+      }
+    }
+  }
+
+  @keyframes parallax {
+    from {
+      translate: var(--parallax-x, 0) var(--parallax-y, 0);
+    }
+
+    to {
+      translate: calc(var(--parallax-x, 0) * -1) calc(var(--parallax-y, 0) * -1);
+    }
+  }
+
+  /* --- Accessibility --- */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    border: 0;
+    clip: rect(0 0 0 0);
+    clip-path: inset(100%);
+  }
+
+  /* --- Layout --- */
+  .flex-v {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .flex-h {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .flex--wrap {
+    flex-wrap: wrap;
+  }
+
+  .align-start {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .align-center {
+    display: flex;
+    align-items: center;
+  }
+
+  .align-end {
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .align-stretch {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .justify-start {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .justify-center {
+    display: flex;
+    justify-content: center;
+  }
+
+  .justify-end {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .justify-space-between {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .justify-space-around {
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .grid-2col,
+  .grid-3col,
+  .grid-4col {
+    display: grid;
+  }
+
+  .grid-2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid-3col {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .grid-4col {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Flex direction per breakpoint: desktop / tablet / mobile */
+  .flex-v\/h\/v {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .flex-h\/v\/h {
+    display: flex;
+    flex-direction: row;
+  }
+
+  @media (min-width: 480px) and (max-width: 991px) {
+    .flex-v\/h\/v {
+      flex-direction: row;
+    }
+
+    .flex-h\/v\/h {
+      flex-direction: column;
+    }
+  }
+
+  /* --- Other --- */
+  .position--relative {
+    position: relative;
+  }
+
+  .overflow--hidden {
+    overflow: hidden;
+  }
+
+  .width--100\% {
+    width: 100%;
+  }
+
+  .height--100\% {
+    height: 100%;
+  }
+
+  .margin-top--auto {
+    margin-top: auto;
+  }
+
+  .display--none {
+    display: none;
+  }
+
+  .scrollbar--hidden {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .scrollbar--hidden::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* --- Text --- */
+  .text-align-left {
+    text-align: left;
+  }
+
+  .text-align-center {
+    text-align: center;
+  }
+
+  .text-align-right {
+    text-align: right;
+  }
+
+  .text-style-uppercase {
+    text-transform: uppercase;
+  }
+
+  .text-style-lowercase {
+    text-transform: lowercase;
+  }
+
+  .text-weight-light {
+    font-weight: 300;
+  }
+
+  .text-weight-regular {
+    font-weight: 400;
+  }
+
+  .text-weight-medium {
+    font-weight: 500;
+  }
+
+  .text-weight-semibold {
+    font-weight: 600;
+  }
+
+  .text-weight-bold {
+    font-weight: 700;
+  }
+
+  .text-weight-extra-bold {
+    font-weight: 800;
+  }
+
+  .text-weight-black {
+    font-weight: 900;
+  }
+
+  /* --- Visibility per breakpoint --- */
+  @media (min-width: 992px) {
+    .desktop-hide {
+      display: none;
+    }
+  }
+
+  @media (min-width: 480px) and (max-width: 991px) {
+    .tablet-hide {
+      display: none;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .mobile-hide {
+      display: none;
+    }
+
+    .mob-width--100\% {
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 480px) {
+    .mobile-only {
+      display: none;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .desktop-only {
+      display: none;
+    }
+  }
+}

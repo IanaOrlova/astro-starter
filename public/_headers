@@ -1,0 +1,17 @@
+# Cloudflare Pages headers (https://developers.cloudflare.com/pages/configuration/headers/)
+
+# Preview and branch deploys (<hash-or-branch>.<project>.pages.dev) are not indexed — only production is
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+# sanity:start
+# Sanity Studio is never indexed
+/admin
+  X-Robots-Tag: noindex, nofollow
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+# sanity:end
+
+# Hashed build assets never change: cache for a year
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

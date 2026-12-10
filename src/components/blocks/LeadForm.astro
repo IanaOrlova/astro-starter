@@ -1,0 +1,173 @@
+---
+// Lead form: name, phone, email, comment, format, button + "success" / "submit error" states.
+// Validation — src/scripts/forms.js, submit — src/scripts/form-submit.js → functions/api/lead.ts (email via Resend).
+// Width and position are set by the section with a class on the root.
+import Button from '../ui/Button.astro';
+import Input from '../ui/Input.astro';
+import RadioGroup from '../ui/RadioGroup.astro';
+import type { LeadFormData } from '../../lib/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  /** Form name: goes to the email subject (functions/api/lead.ts) and shows where the submission came from */
+  formName: string;
+  /** Texts from the site settings (leadForm) */
+  data?: LeadFormData;
+}
+
+const { formName, data = {}, class: className, ...rest } = Astro.props;
+const {
+  namePlaceholder = 'Ім’я',
+  phonePlaceholder = 'Телефон',
+  emailPlaceholder = 'Email',
+  commentPlaceholder = 'Коментар',
+  formatLabel,
+  formatOptions = [],
+  submitText = 'Надіслати заявку',
+  waitingText,
+  errorName,
+  errorPhone,
+  errorEmailEmpty,
+  errorEmail,
+  successTitle,
+  successText,
+  failText,
+} = data;
+
+// Field ids are unique on the page, even with several forms
+const id = (field: string) => `${formName}-${field}`;
+---
+
+<div class:list={['lead-form', className]} {...rest}>
+  <form
+    name={formName}
+    method="POST"
+    action="/api/lead"
+    data-functional-form
+    data-form-name={formName}
+    class="lead-form_form"
+    novalidate
+  >
+    <input type="hidden" name="form-name" value={formName} />
+    {/* Honeypot (functions/api/lead.ts): hidden from people and screen readers; bots fill it in.
+        A meaningless name and the "ignore" marks of password managers, so browser autofill leaves it empty
+        (a field named "website" got autofilled and real submissions were dropped). */}
+    <div class="lead-form_trap" aria-hidden="true">
+      <input
+        type="text"
+        name="hp_ref"
+        tabindex="-1"
+        autocomplete="off"
+        data-lpignore="true"
+        data-1p-ignore
+        data-bwignore
+        data-form-type="other"
+      />
+    </div>
+    <div class="lead-form_fields">
+      <Input
+        id={id('name')}
+        name="name"
+        label={namePlaceholder}
+        placeholder={namePlaceholder}
+        autocomplete="name"
+        required
+        error={errorName}
+      />
+      <Input
+        id={id('phone')}
+        name="phone"
+        type="tel"
+        label={phonePlaceholder}
+        placeholder={phonePlaceholder}
+        autocomplete="tel"
+        inputmode="tel"
+        required
+        error={errorPhone}
+      />
+      <Input
+        id={id('email')}
+        name="email"
+        type="email"
+        label={emailPlaceholder}
+        placeholder={emailPlaceholder}
+        autocomplete="email"
+        inputmode="email"
+        required
+        error={errorEmailEmpty}
+        errorInvalid={errorEmail}
+      />
+      <Input id={id('message')} name="message" label={commentPlaceholder} placeholder={commentPlaceholder} multiline />
+      {formatOptions.length > 0 && (
+        <RadioGroup name="format" label={formatLabel} srLabel="Формат" options={formatOptions} />
+      )}
+    </div>
+    <Button
+      text={submitText}
+      type="submit"
+      variant="primary"
+      class="lead-form_submit"
+      data-submit-button="true"
+      data-waiting-text={waitingText}
+    />
+  </form>
+
+  <div class="lead-form_success" data-form-success role="status">
+    {successTitle && <p class="title-h4">{successTitle}</p>}
+    {successText && <p class="body-md">{successText}</p>}
+  </div>
+
+  {/* Always rendered: forms.js returns the button to normal when this block appears */}
+  <p class="lead-form_fail body-sm" data-form-fail role="alert">
+    {failText || 'Не вдалося надіслати заявку. Спробуйте ще раз.'}
+  </p>
+</div>
+
+<style is:global>
+  @layer components {
+    .lead-form_form {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--gap-2xl);
+    }
+
+    .lead-form_fields {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-sm);
+      width: 100%;
+    }
+
+    /* States after submit are shown by form-submit.js */
+    .lead-form_success,
+    .lead-form_fail {
+      display: none;
+    }
+
+    /* Shown by form-submit.js (display: flex) at the height of the hidden form, text centered vertically */
+    .lead-form_success {
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--gap-md);
+      min-height: var(--form-height, auto);
+    }
+
+    /* Visually hidden without moving off-screen (an offset would add horizontal scroll in the modal) */
+    /* Not rendered at all: browser autofill skips hidden fields (a 1px "visually hidden" trap got autofilled
+       and real leads were marked as spam). Simple bots read the HTML without CSS and still fill it in. */
+    .lead-form_trap {
+      display: none;
+    }
+
+    .lead-form_fail {
+      margin-top: var(--gap-lg);
+      color: var(--input-text-error);
+    }
+
+    @media (max-width: 479px) {
+      .lead-form_form .lead-form_submit {
+        width: 100%;
+      }
+    }
+  }
+</style>

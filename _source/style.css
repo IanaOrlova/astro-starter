@@ -1,0 +1,250 @@
+
+    /*
+    html::-webkit-scrollbar {
+     width: 0px !important;
+      -webkit-appearance: none !important;
+    }
+    */
+    html.wf-design-mode, html.site-scrollbar {
+    	--fluid-scale: min(
+        calc(100vw / (var(--reference) * 1rem / 16)),
+        calc(var(--max) / var(--reference))
+      )
+    }
+
+    html.wf-design-mode .container, html.site-scrollbar .container {
+      max-width: min(100vw, calc(var(--max) / 16 * 1rem));
+    }
+
+    @media (max-width: 991px) {
+      html.wf-design-mode body, html.site-scrollbar body {
+        --fluid-scale: calc(100vw / (var(--reference) * 1rem / 16))
+      }
+    }
+
+    *:focus {outline: none;}
+
+    svg {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    :is(h1, h2, h3, h4, h5, h6, p) a { /* посилання всередині текстових елементів виділяються підкресленням */
+    	text-decoration: underline;
+    }
+
+    a, button, input {touch-action: manipulation};
+
+    input:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0px 1000px #f0f0f0 inset !important; /* колір фону */
+      box-shadow: 0 0 0px 1000px #f0f0f0 inset !important;
+      -webkit-text-fill-color: #ffffff !important; /* колір тексту */
+    }
+
+    h1, h2, h3, h4, h5, h6, p, blockquote, label {
+      font-family: inherit;
+      font-size: inherit;
+      /*font-weight: inherit;*/
+      line-height: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      text-wrap: inherit;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+
+    body {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overscroll-behavior: none;
+    }
+
+    a, .w-input, .w-select, .w-tab-link, .w-nav-link, .w-dropdown-btn, .w-dropdown-toggle, .w-dropdown-link {
+      color: inherit;
+      text-decoration: inherit;
+      font-size: inherit;
+    }
+
+    input, .w-form {margin-bottom: 0 !important;}
+
+    /* Get rid of top margin on first element in any rich text element */
+    .w-richtext > :not(div):first-child, .w-richtext > div:first-child > :first-child {margin-top: 0 !important;}
+
+    /* Get rid of bottom margin on last element in any rich text element */
+    .w-richtext>:last-child, .w-richtext ol li:last-child, .w-richtext ul li:last-child {margin-bottom: 0 !important;}
+     .sr-only {
+    	position: absolute;
+    	width: 1px;
+    	height: 1px;
+    	margin: -1px;
+    	padding: 0;
+    	overflow: hidden;
+    	white-space: nowrap;
+    	border: 0;
+    	clip: rect(0 0 0 0);
+    	clip-path: inset(100%);
+    }
+
+    .flex-v {  
+    	display: flex !important;  
+      flex-direction: column !important;
+    }
+
+    .flex-h {  
+    	display: flex !important;  
+      flex-direction: row !important;
+    }
+
+    .align-start {
+    	display: flex !important;
+    	align-items: flex-start !important;
+    }
+
+    .align-center {
+    	display: flex !important;
+    	align-items: center !important;
+    }
+
+    .align-end {
+    	display: flex !important;
+    	align-items: flex-end !important;
+    }
+
+    .align-stretch {
+    	display: flex !important;
+    	align-items: stretch !important;
+    }
+
+    .justify-space-between {
+    	display: flex !important;
+    	justify-content: space-between !important;
+    }
+
+    .justify-space-around {
+    	display: flex !important;
+    	justify-content: space-around !important;
+    }
+
+    .justify-start {
+    	display: flex !important;
+    	justify-content: flex-start !important;
+    }
+
+    .justify-center {
+    	display: flex !important;
+    	justify-content: center !important;
+    }
+
+    .justify-end {
+    	display: flex !important;
+    	justify-content: flex-end !important;
+    }
+
+    .wrap{
+    	flex-wrap: wrap;
+    }
+
+    .overflow-hidden {overflow: hidden !important;}
+
+    .position-relative {position: relative !important;}
+
+    .width-100 {width: 100% !important;}
+
+    .height-100 {height: 100% !important;}
+
+    .text-align-left {text-align: left!important;}
+
+    .text-align-center {text-align: center!important;}
+
+    .text-align-right {text-align: right!important;}
+
+    .text-style-uppercase {text-transform: uppercase!important;}
+
+    .text-style-lowercase {text-transform: lowercase!important;}
+
+    .margin-top-auto {margin-top: auto!important;}
+
+    .text-weight-300 {font-weight: 300!important;}
+
+    .text-weight-400 {font-weight: 400!important;}
+
+    .text-weight-500 {font-weight: 500!important;}
+
+    .text-weight-600 {font-weight: 600!important;}
+
+    .text-weight-700 {font-weight: 700!important;}
+
+    .text-weight-800 {font-weight: 800!important;}
+
+    .text-weight-900 {font-weight: 900!important;}
+
+    .display-none {display: none !important;}
+
+    @media only screen and (min-width: 992px) {
+    	.desktop-hide {display: none !important;}
+    }
+
+    @media only screen and (min-width: 768px) and (max-width: 991px) {
+    	.tablet-hide {display: none !important;}
+    }
+
+    @media only screen and (min-width: 480px) and (max-width: 767px) {
+    	.landscape-hide {display: none !important;}
+    }
+
+    @media only screen and (max-width: 479px) {
+    	.mobile-hide {display: none !important;}
+      .width-full-mobile{width: 100% !important}
+    }
+
+    @media only screen and (min-width: 480px) {
+    	.mobile-only {display: none !important;}
+    }
+
+    @media only screen and (max-width: 991px) {
+    	.desktop-only {display: none !important;}
+    }
+
+    @media (max-width: 479px){
+      .width-full-mobile{
+        width: 100% !important
+      }
+    }
+
+    .width-full-desktop{
+       width: 100% !important
+    }
+
+      [data-wf--span--variant="button-text"] {
+      text-box-trim: trim-both;
+      text-box-edge: cap alphabetic;
+      line-height: 1;
+    }
+
+
+      .no-scrollbar{
+          -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+  }
+
+  .header-scrolled{
+    background-color: #c7c4c378
+    }
+
+    ::-webkit-scrollbar {
+    width: 3px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background-color: #F2EFE7;
+    -webkit-border-radius: 20px;
+    border-radius: 20px;
+  }
+  ::-webkit-scrollbar-thumb {
+    -webkit-border-radius: 20px;
+    border-radius: 20px;
+    background: #8a2825;
+  }

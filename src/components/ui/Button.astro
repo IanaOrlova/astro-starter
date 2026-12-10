@@ -1,0 +1,102 @@
+---
+// Button from Figma: button/primary (filled) and button/secondary (outlined).
+// With href — an <a> link, without href — a <button>. Attributes (data-*, aria-*) are forwarded to the root.
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  text: string;
+  variant?: 'primary' | 'secondary';
+  href?: string;
+  type?: 'button' | 'submit';
+  disabled?: boolean;
+}
+
+const { text, variant = 'primary', href, type = 'button', disabled = false, class: className, ...rest } = Astro.props;
+const classes = ['button', `type--${variant}`, className];
+const isExternal = href ? /^https?:\/\//.test(href) : false;
+---
+
+{href ? (
+  <a
+    href={href}
+    class:list={classes}
+    {...(isExternal ? { target: '_blank', rel: 'nofollow noreferrer noopener' } : {})}
+    {...rest}
+  >
+    <span class="button_text">{text}</span>
+  </a>
+) : (
+  <button type={type} class:list={classes} disabled={disabled} {...rest}>
+    <span class="button_text">{text}</span>
+  </button>
+)}
+
+<style is:global>
+  @layer components {
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--gap-sm);
+      /* Height from Figma: 60 / 60 / 51 (button_text is trimmed to cap-height, so the height is set explicitly) */
+      min-height: var(--size-60);
+      padding-inline: var(--gap-3xl);
+      border: max(1px, var(--border-width-sm)) solid transparent;
+      border-radius: var(--border-radius-full);
+      text-align: center;
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out),
+        transform var(--duration-fast) var(--ease-out);
+    }
+
+    .button.type--primary {
+      background-color: var(--button-primary-bg-default);
+      color: var(--button-primary-text);
+    }
+
+    .button.type--secondary {
+      border-color: var(--button-secondary-stroke);
+      color: var(--button-secondary-text);
+    }
+
+    @media (hover: hover) {
+      .button.type--primary:hover {
+        background-color: var(--button-primary-bg-hover);
+      }
+
+      .button.type--secondary:hover {
+        border-color: var(--button-secondary-stroke-hover);
+        color: var(--button-secondary-text-hover);
+      }
+    }
+
+    .button:active {
+      transform: scale(0.98);
+    }
+
+    /* Form submit: forms.js sets aria-disabled and the waiting text */
+    .button[aria-disabled='true'] {
+      cursor: progress;
+    }
+
+    .button.type--primary:disabled {
+      background-color: var(--button-primary-bg-disabled);
+      color: var(--button-primary-text-disabled);
+      cursor: not-allowed;
+    }
+
+    .button.type--secondary:disabled {
+      border-color: var(--button-secondary-stroke-disabled);
+      color: var(--button-secondary-text-disabled);
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 479px) {
+      .button {
+        min-height: calc(51 / 16 * 1rem * var(--fluid-scale));
+      }
+    }
+  }
+</style>

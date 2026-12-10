@@ -1,0 +1,45 @@
+/* Figma adaptive: container widths by columns (12 / 6 / 2). --reference, --max, --min live in src/styles/fluid.css
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
+
+@layer tokens {
+  :root {
+    --container-width-1col: calc(100 / 16 * 1rem * var(--fluid-scale));
+    --container-width-2col: calc(220 / 16 * 1rem * var(--fluid-scale));
+    --container-width-3col: calc(340 / 16 * 1rem * var(--fluid-scale));
+    --container-width-4col: calc(460 / 16 * 1rem * var(--fluid-scale));
+    --container-width-5col: calc(580 / 16 * 1rem * var(--fluid-scale));
+    --container-width-6col: calc(700 / 16 * 1rem * var(--fluid-scale));
+    --container-width-7col: calc(820 / 16 * 1rem * var(--fluid-scale));
+    --container-width-8col: calc(940 / 16 * 1rem * var(--fluid-scale));
+    --container-width-9col: calc(1060 / 16 * 1rem * var(--fluid-scale));
+    --container-width-10col: calc(1180 / 16 * 1rem * var(--fluid-scale));
+    --container-width-11col: calc(1300 / 16 * 1rem * var(--fluid-scale));
+    --container-width-12col: calc(1420 / 16 * 1rem * var(--fluid-scale));
+  }
+
+  @media (max-width: 991px) {
+    :root {
+      --container-width-6col: calc(688 / 16 * 1rem * var(--fluid-scale));
+      --container-width-7col: calc(688 / 16 * 1rem * var(--fluid-scale));
+      --container-width-8col: calc(688 / 16 * 1rem * var(--fluid-scale));
+      --container-width-9col: calc(688 / 16 * 1rem * var(--fluid-scale));
+      --container-width-10col: calc(688 / 16 * 1rem * var(--fluid-scale));
+      --container-width-11col: calc(688 / 16 * 1rem * var(--fluid-scale));
+      --container-width-12col: calc(688 / 16 * 1rem * var(--fluid-scale));
+    }
+  }
+
+  @media (max-width: 479px) {
+    :root {
+      --container-width-4col: calc(350 / 16 * 1rem * var(--fluid-scale));
+      --container-width-5col: calc(350 / 16 * 1rem * var(--fluid-scale));
+      --container-width-6col: calc(350 / 16 * 1rem * var(--fluid-scale));
+      --container-width-7col: calc(350 / 16 * 1rem * var(--fluid-scale));
+      --container-width-8col: calc(350 / 16 * 1rem * var(--fluid-scale));
+      --container-width-9col: calc(350 / 16 * 1rem * var(--fluid-scale));
+      --container-width-10col: calc(350 / 16 * 1rem * var(--fluid-scale));
+      --container-width-11col: calc(350 / 16 * 1rem * var(--fluid-scale));
+      --container-width-12col: calc(350 / 16 * 1rem * var(--fluid-scale));
+    }
+  }
+}

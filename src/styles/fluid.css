@@ -1,0 +1,49 @@
+/* Fluid system core (the Frame collection in Figma). See .claude/rules/tokens.md
+   --viewport-width is set by src/scripts/fluid.js (window width without the scrollbar, no more than --max).
+   Values the designer changes in Figma (left-right, column-gap…) — in src/styles/tokens/frame.css. */
+
+@layer tokens {
+  :root {
+    --reference: 1536; /* desktop artboard width */
+    --max: 1536; /* wider — the layout stops growing */
+    --min: 320; /* narrower — the layout stops shrinking */
+
+    /* Fallback without JS: unitless 100vw isn't available, so the scale is computed directly */
+    --fluid-scale: min(calc(100vw / (var(--reference) * 1px)), calc(var(--max) / var(--reference)));
+  }
+
+  /* Once fluid.js has set --viewport-width — the exact scale (without the scrollbar, with a minimum) */
+  :root[style*='--viewport-width'] {
+    --fluid-scale: calc(max(var(--viewport-width), var(--min)) / var(--reference));
+  }
+
+  @media (max-width: 991px) {
+    :root {
+      --reference: 768;
+    }
+  }
+
+  @media (max-width: 479px) {
+    :root {
+      --reference: 390;
+    }
+  }
+}
+
+@layer components {
+  /* Container: all section content lives in it (section → container → content).
+     Desktop — width of 12 Figma columns (--container-width-12col = 1420), centered.
+     Tablet / mobile — 100% width with side padding from Figma (--container-padding-left-right = 40 / 20). */
+  .container {
+    width: 100%;
+    max-width: var(--container-width-12col);
+    margin-inline: auto;
+  }
+
+  @media (max-width: 991px) {
+    .container {
+      max-width: none;
+      padding-inline: var(--container-padding-left-right);
+    }
+  }
+}

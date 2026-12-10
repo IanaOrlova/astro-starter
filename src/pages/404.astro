@@ -1,0 +1,85 @@
+---
+// 404 page: a dark screen with the code, title, text and a button home. Restyle it per the project's design.
+// Cloudflare Pages serves it with the 404 status for any unknown address
+// (without it Pages treats the site as a single-page app and answers every address with the home page and 200).
+// Texts — settings.notFound (Sanity or src/data/settings.ts).
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import { getSettings } from '../lib/content';
+
+const settings = await getSettings();
+const { title, text, buttonText } = settings.notFound ?? {};
+---
+
+<BaseLayout title={title || '404'} seo={{ noindex: true }} headerTheme="dark">
+  <section class="not-found" data-theme="dark" aria-labelledby="not-found-title">
+    <div class="not-found_inner container">
+      <p class="not-found_code body-md-caps">
+        <span class="not-found_bracket" aria-hidden="true">
+          [
+        </span>
+        <span>404</span>
+        <span class="not-found_bracket" aria-hidden="true">
+          ]
+        </span>
+      </p>
+      <div class="not-found_body">
+        <div class="not-found_texts">
+          <h1 class="title-h2" id="not-found-title">
+            {title || '404'}
+          </h1>
+          {text && <p class="title-h5">{text}</p>}
+        </div>
+        {buttonText && <Button text={buttonText} href="/" variant="primary" />}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  @layer components {
+    /* Full screen under the fixed header, content in the center */
+    .not-found {
+      display: grid;
+      place-items: center;
+      min-height: 100svh;
+      padding-block: var(--section-padding-lg);
+      background-color: var(--bg-section);
+      color: var(--text-default-primary);
+      text-align: center;
+    }
+
+    .not-found_inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--gap-4xl);
+    }
+
+    /* "[ 404 ]": brackets in the secondary font, as the hero eyebrow */
+    .not-found_code {
+      display: flex;
+      align-items: center;
+      gap: var(--gap-2xl);
+    }
+
+    .not-found_bracket {
+      font-family: var(--font-secondary);
+    }
+
+    .not-found_body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--gap-3xl);
+      width: var(--container-width-6col);
+      max-width: 100%;
+    }
+
+    .not-found_texts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-2xl);
+    }
+  }
+</style>

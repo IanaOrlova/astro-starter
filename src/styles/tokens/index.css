@@ -1,0 +1,11 @@
+/* All tokens — imported from src/styles/global.css
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
+
+@import './primitives.css';
+@import './size.css';
+@import './frame.css';
+@import './semantic.css';
+@import './theme.css';
+@import './text.css';
+@import './width.css';
+@import './utilities.css';

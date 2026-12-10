@@ -1,0 +1,123 @@
+---
+// FAQ accordion item (Figma component faq-item: state=default / state=open).
+// Native <details>: items with the same `name` form a group where only one is open at a time.
+// Height animates via ::details-content (rules/scripts.md → Accordions).
+import Plus from '../../assets/svg/plus.svg';
+
+interface Props extends astroHTML.JSX.DetailsHTMLAttributes {
+  question?: string;
+  answer?: string;
+  /** Group name: only one item of the group is open at a time */
+  name?: string;
+}
+
+const { question, answer, name = 'faq', class: className, ...rest } = Astro.props;
+// A new line in the answer text → a new paragraph
+const paragraphs = (answer ?? '')
+  .split(/\n+/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+---
+
+<details class:list={['faq-item', className]} name={name} {...rest}>
+  <summary class="faq-item_summary">
+    <span class="title-h5 faq-item_question">{question}</span>
+    <span class="faq-item_icon" aria-hidden="true">
+      <Plus />
+    </span>
+  </summary>
+  {paragraphs.length > 0 && (
+    <div class="faq-item_answer">
+      {paragraphs.map((p) => (
+        <p class="body-md text-default-secondary">{p}</p>
+      ))}
+    </div>
+  )}
+</details>
+
+<style is:global>
+  @layer components {
+    /* Translucent glass with an 8px blur; the open item keeps the same background (user's reference) */
+    .faq-item {
+      interpolate-size: allow-keywords;
+      background-color: var(--bg-card-default);
+      backdrop-filter: blur(var(--size-8));
+    }
+
+    /* Smooth height: browsers without ::details-content just open the item instantly */
+    .faq-item::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size var(--duration-base) var(--ease-out),
+        content-visibility var(--duration-base) allow-discrete;
+    }
+
+    .faq-item[open]::details-content {
+      block-size: auto;
+    }
+
+    .faq-item_summary {
+      display: flex;
+      gap: var(--gap-lg);
+      align-items: center;
+      padding: var(--gap-2xl);
+      cursor: pointer;
+      list-style: none;
+      transition: padding-bottom var(--duration-base) var(--ease-out);
+    }
+
+    /* Header → answer gap is 12 (gap-md): the summary bottom padding shrinks in sync with the height animation */
+    .faq-item[open] .faq-item_summary {
+      padding-bottom: var(--gap-md);
+    }
+
+    .faq-item_summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item_summary:focus-visible {
+      outline: 2px solid var(--stroke-brand);
+      outline-offset: -2px;
+    }
+
+    .faq-item_question {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Grey circle with a plus; open — paler (60%, as in the user's reference), the plus turns into a cross */
+    .faq-item_icon {
+      flex: none;
+      width: var(--size-32);
+      height: var(--size-32);
+      padding: 0;
+      border-radius: 50%;
+      background-color: var(--icon-default-grey-l1);
+      color: var(--icon-default-alw-white);
+      transition:
+        background-color var(--duration-base) var(--ease-out),
+        opacity var(--duration-base) var(--ease-out),
+        transform var(--duration-base) var(--ease-out);
+    }
+
+    .faq-item[open] .faq-item_icon {
+      opacity: 0.6;
+      transform: rotate(45deg);
+    }
+
+    @media (hover: hover) {
+      .faq-item_summary:hover .faq-item_icon {
+        background-color: var(--icon-default-grey);
+      }
+    }
+
+    /* The answer is as wide as the question: it doesn't go under the icon column */
+    .faq-item_answer {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+      padding: 0 calc(var(--gap-2xl) + var(--size-32) + var(--gap-lg)) var(--gap-2xl) var(--gap-2xl);
+    }
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+// Radio group from Figma (field-container + radio-group). Nothing is selected by default.
+// Any other attributes go to the root element (<fieldset>)
+interface Props extends astroHTML.JSX.FieldsetHTMLAttributes {
+  name: string;
+  /** Visible group title; empty — not shown */
+  label?: string;
+  /** Hidden title for screen readers when label is empty: a group of radios needs a name */
+  srLabel: string;
+  options: string[];
+}
+
+const { name, label, srLabel, options, class: className, ...rest } = Astro.props;
+---
+
+<fieldset class:list={['radio-group', className]} {...rest}>
+  {label ? <legend class="radio-group_label body-md">{label}</legend> : <legend class="sr-only">{srLabel}</legend>}
+  <div class="radio-group_list">
+    {options.map((option) => (
+      <label class="radio-group_item body-sm">
+        <input type="radio" name={name} value={option} class="radio-group_input" />
+        <span>{option}</span>
+      </label>
+    ))}
+  </div>
+</fieldset>
+
+<style is:global>
+  @layer components {
+    .radio-group {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+      color: var(--text-default-primary);
+    }
+
+    .radio-group_label {
+      padding: 0;
+      margin-bottom: var(--gap-sm);
+    }
+
+    .radio-group_list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--gap-md) var(--gap-xl);
+    }
+
+    .radio-group_item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--gap-tiny);
+      cursor: pointer;
+    }
+
+    /* 24×24 circle: 2px outline, selected — a burgundy dot (radio-visual in Figma) */
+    .radio-group_input {
+      appearance: none;
+      flex-shrink: 0;
+      width: var(--size-24);
+      height: var(--size-24);
+      margin: 0;
+      border: 2px solid var(--icon-default-grey);
+      border-radius: var(--border-radius-full);
+      background-color: var(--bg-card-white);
+      cursor: pointer;
+      transition:
+        border-color var(--duration-fast) var(--ease-out),
+        box-shadow var(--duration-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .radio-group_item:hover .radio-group_input {
+        border-color: var(--stroke-brand);
+      }
+    }
+
+    .radio-group_input:checked {
+      border-color: var(--stroke-brand);
+      background-color: var(--stroke-brand);
+      box-shadow: inset 0 0 0 3px var(--bg-card-white);
+    }
+
+    .radio-group_input:focus-visible {
+      outline: 2px solid var(--stroke-brand);
+      outline-offset: 2px;
+    }
+  }
+</style>

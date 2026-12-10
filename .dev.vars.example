@@ -1,0 +1,16 @@
+# Copy to .dev.vars for a local check of the form endpoint (npm run preview:cf). .dev.vars is not committed.
+# In production the same variables are set in Cloudflare → the Pages project → Settings → Variables and Secrets.
+
+# Resend API key (resend.com → API Keys) — secret
+RESEND_API_KEY=
+# sanity:start
+# Backup recipient (developer / agency). The main recipients are set by the client in Sanity
+# (Налаштування сайту → Заявки); this address gets a hidden copy, or everything when Sanity has none.
+# sanity:end
+# static:start
+# Recipient of every lead (several — comma-separated).
+# static:end
+# Without a verified domain in Resend — only the email of the Resend account
+LEAD_EMAIL_TO=
+# Sender. Optional: without a verified domain leave empty (onboarding@resend.dev is used)
+LEAD_EMAIL_FROM=

@@ -1,0 +1,137 @@
+/* Semantic token utilities: property-size
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
+
+@layer utilities {
+  /* Gap between elements */
+  .gap-tiny {
+    gap: var(--gap-tiny);
+  }
+  .gap-xs {
+    gap: var(--gap-xs);
+  }
+  .gap-sm {
+    gap: var(--gap-sm);
+  }
+  .gap-md {
+    gap: var(--gap-md);
+  }
+  .gap-lg {
+    gap: var(--gap-lg);
+  }
+  .gap-xl {
+    gap: var(--gap-xl);
+  }
+  .gap-2xl {
+    gap: var(--gap-2xl);
+  }
+  .gap-3xl {
+    gap: var(--gap-3xl);
+  }
+  .gap-4xl {
+    gap: var(--gap-4xl);
+  }
+
+  /* Section vertical padding */
+  .padding-sm {
+    padding-block: var(--section-padding-sm);
+  }
+  .padding-md {
+    padding-block: var(--section-padding-md);
+  }
+  .padding-lg {
+    padding-block: var(--section-padding-lg);
+  }
+
+  /* Radii */
+  .border-radius-xs {
+    border-radius: var(--border-radius-xs);
+  }
+  .border-radius-sm {
+    border-radius: var(--border-radius-sm);
+  }
+  .border-radius-md {
+    border-radius: var(--border-radius-md);
+  }
+  .border-radius-lg {
+    border-radius: var(--border-radius-lg);
+  }
+  .border-radius-xl {
+    border-radius: var(--border-radius-xl);
+  }
+  .border-radius-full {
+    border-radius: var(--border-radius-full);
+  }
+
+  /* Border width */
+  .border-width-sm {
+    border-width: var(--border-width-sm);
+  }
+  .border-width-md {
+    border-width: var(--border-width-md);
+  }
+  .border-width-lg {
+    border-width: var(--border-width-lg);
+  }
+
+  /* Icon size */
+  .icon-tiny {
+    width: var(--icon-height-tiny);
+    height: var(--icon-height-tiny);
+  }
+  .icon-sm {
+    width: var(--icon-height-sm);
+    height: var(--icon-height-sm);
+  }
+  .icon-md {
+    width: var(--icon-height-md);
+    height: var(--icon-height-md);
+  }
+  .icon-lg {
+    width: var(--icon-height-lg);
+    height: var(--icon-height-lg);
+  }
+
+  /* Text color */
+  .text-default-primary {
+    color: var(--text-default-primary);
+  }
+  .text-default-secondary {
+    color: var(--text-default-secondary);
+  }
+  .text-default-brand {
+    color: var(--text-default-brand);
+  }
+  .text-always-white {
+    color: var(--text-always-white);
+  }
+  .text-always-white-a80 {
+    color: var(--text-always-white-a80);
+  }
+  .text-always-clay {
+    color: var(--text-always-clay);
+  }
+  .text-always-primary {
+    color: var(--text-always-primary);
+  }
+  .text-always-secondary {
+    color: var(--text-always-secondary);
+  }
+  .text-inverse-primary {
+    color: var(--text-inverse-primary);
+  }
+  .text-inverse-secondary {
+    color: var(--text-inverse-secondary);
+  }
+  .text-link-default {
+    color: var(--text-link-default);
+  }
+  .text-link-hover {
+    color: var(--text-link-hover);
+  }
+  .text-link-invert {
+    color: var(--text-link-invert);
+  }
+  .text-link-invert-hover {
+    color: var(--text-link-invert-hover);
+  }
+}

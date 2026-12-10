@@ -1,0 +1,216 @@
+// Cloudflare Pages Function: POST /api/lead — receives the site's lead forms and sends them by email via Resend.
+// Settings (Cloudflare → the Pages project → Settings → Variables and Secrets; locally — .dev.vars):
+//   RESEND_API_KEY  — secret, Resend API key (resend.com → API Keys)
+//   LEAD_EMAIL_TO   — backup recipient: gets every submission when there are no main recipients,
+//                     a hidden copy (bcc) otherwise, and everything if sending to the main recipients fails
+//   Main recipients — src/lib/lead-recipients.ts (with a CMS: the client's addresses from the site settings,
+//                     read on every submission, so they change without a rebuild; without a CMS: none).
+//                     Without a verified domain Resend delivers only to the Resend account email.
+//   LEAD_EMAIL_FROM — sender; default "Site <onboarding@resend.dev>" (works without a domain)
+// Spam protection: a honeypot field and a minimum fill time. Both signs — dropped as a bot; one sign — sent,
+// marked in the subject, so a real person is never lost (autofill can fill the trap or be fast) and a simple per-IP rate limit. Dropped and marked submissions are logged
+// (Cloudflare → Workers & Pages → the project → Functions → Logs), without personal data.
+// Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
+
+// Main recipients: with Sanity — the client's addresses from site settings; without Sanity — none (LEAD_EMAIL_TO gets everything)
+import { mainRecipients } from '../../src/lib/lead-recipients';
+
+interface Env {
+  RESEND_API_KEY?: string;
+  LEAD_EMAIL_TO?: string;
+  LEAD_EMAIL_FROM?: string;
+}
+
+interface Context {
+  request: Request;
+  env: Env;
+}
+
+/** Form names → human titles for the email subject */
+const FORM_TITLES: Record<string, string> = {
+  cta: 'Форма внизу сторінки',
+  'request-popup': 'Попап «Залишити заявку»',
+};
+
+/** Fields in the order they appear in the email */
+const FIELDS: [name: string, label: string][] = [
+  ['name', 'Ім’я'],
+  ['phone', 'Телефон'],
+  ['email', 'Email'],
+  ['format', 'Формат'],
+  ['message', 'Коментар'],
+];
+
+const MIN_FILL_MS = 3000; // faster than this — a bot
+const RATE_LIMIT = 5; // submissions per IP …
+const RATE_WINDOW_MS = 60_000; // … per minute
+
+// Best-effort limit: lives in the memory of one Cloudflare isolate, so it is not global, but it stops a bot
+// hammering the form from one address. A strict limit needs KV or Cloudflare's rate limiting rules.
+const hits = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((time) => now - time < RATE_WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  return recent.length > RATE_LIMIT;
+}
+
+const json = (body: object, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+/**
+ * The page the form was sent from: the "page" field (full address with UTM tags), else the Referer.
+ * Only addresses of this site are accepted, so a bot can't put a foreign link into the email.
+ */
+function pageAddress(value: string, request: Request): string {
+  const host = new URL(request.url).host;
+  for (const candidate of [value, request.headers.get('Referer') ?? '']) {
+    try {
+      const url = new URL(candidate);
+      if (url.host === host && /^https?:$/.test(url.protocol)) {
+        // The #anchor is the last menu section visited, not where the form is — drop it, keep the UTM tags
+        url.hash = '';
+        return url.href.slice(0, 500);
+      }
+    } catch {
+      // not a URL — try the next source
+    }
+  }
+  return '';
+}
+
+/** "09.12, 23:41" in Kyiv time */
+const kyivTime = () =>
+  new Intl.DateTimeFormat('uk-UA', {
+    timeZone: 'Europe/Kyiv',
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date());
+
+const splitEmails = (value = '') =>
+  value
+    .split(',')
+    .map((address) => address.trim())
+    .filter(Boolean);
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
+export async function onRequestPost({ request, env }: Context): Promise<Response> {
+  let data: FormData;
+  try {
+    data = await request.formData();
+  } catch {
+    return json({ ok: false, error: 'invalid' }, 400);
+  }
+  const field = (name: string) =>
+    String(data.get(name) ?? '')
+      .trim()
+      .slice(0, 2000);
+
+  const formName = field('form-name');
+
+  // Fill time, measured in the browser (one clock, so a wrong computer clock doesn't matter)
+  const elapsed = Number(field('elapsed'));
+  const tooFast = !(elapsed >= MIN_FILL_MS);
+  // Honeypot ("website" — its old name, for pages cached before the rename)
+  const trapFilled = Boolean(field('hp_ref') || field('website'));
+
+  // Trap filled AND sent instantly — a bot: answer "ok" so it doesn't retry, but send nothing
+  if (trapFilled && tooFast) {
+    console.log('lead: dropped, honeypot filled and sent too fast', { form: formName, elapsed: field('elapsed') });
+    return json({ ok: true });
+  }
+  // Only one sign — maybe a person (browser autofill can fill the trap or be fast): send, marked in the subject
+  const suspicious = trapFilled || tooFast;
+  // Why the email is marked — shown in it, so the reader can judge
+  const reasons = [
+    trapFilled && 'заповнене приховане поле (так буває через автозаповнення браузера)',
+    tooFast &&
+      (field('elapsed')
+        ? `форму надіслано за ${(elapsed / 1000).toFixed(1)} с після відкриття сторінки`
+        : 'невідомо, скільки часу заповнювали форму'),
+  ].filter(Boolean);
+  const note = reasons.length ? `Чому позначено як можливий спам: ${reasons.join('; ')}.` : '';
+  if (suspicious) {
+    console.log('lead: marked as possible spam', { form: formName, trapFilled, elapsed: field('elapsed') });
+  }
+
+  if (isRateLimited(request.headers.get('CF-Connecting-IP') ?? 'unknown')) {
+    return json({ ok: false, error: 'rate' }, 429);
+  }
+
+  // The same required fields as on the site (forms.js) — the browser check can be bypassed
+  const email = field('email');
+  if (!field('name') || !field('phone') || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    return json({ ok: false, error: 'invalid' }, 400);
+  }
+
+  const backup = splitEmails(env.LEAD_EMAIL_TO);
+  if (!env.RESEND_API_KEY) {
+    console.error('lead: RESEND_API_KEY is not set');
+    return json({ ok: false, error: 'config' }, 500);
+  }
+
+  // Main recipients (CMS); the backup address gets a hidden copy (or everything, when Sanity has none)
+  const main = await mainRecipients();
+  const to = main.length ? main : backup;
+  const bcc = main.length ? backup.filter((address) => !main.includes(address)) : [];
+  if (!to.length) {
+    console.error('lead: no recipients (no main recipients and LEAD_EMAIL_TO is empty)');
+    return json({ ok: false, error: 'config' }, 500);
+  }
+
+  const source = FORM_TITLES[formName] ?? formName ?? 'Сайт';
+  const rows = FIELDS.filter(([name]) => field(name)).map(([name, label]) => [label, field(name)]);
+  const page = pageAddress(field('page'), request);
+  const preview = ['name', 'phone', 'email'].map(field).filter(Boolean).join(', ');
+
+  const message = {
+    from: env.LEAD_EMAIL_FROM || 'Site <onboarding@resend.dev>',
+    reply_to: email,
+    // The time keeps every submission a separate email (Gmail threads emails with the same subject)
+    subject: `${suspicious ? '[можливо спам] ' : ''}Нова заявка: ${field('name')} — ${source}, ${kyivTime()}`,
+    text: [
+      ...rows.map(([label, value]) => `${label}: ${value}`),
+      '',
+      `Звідки: ${source}`,
+      ...(page ? [`Сторінка: ${page}`] : []),
+      ...(note ? ['', note] : []),
+    ].join('\n'),
+    // Hidden first line: the inbox preview shows it instead of the table cells glued together
+    html: `<div style="display:none;max-height:0;overflow:hidden">${escapeHtml(preview)}</div><table cellpadding="6">${rows
+      .map(([label, value]) => `<tr><td><b>${escapeHtml(label)}</b></td><td>${escapeHtml(value)}</td></tr>`)
+      .join('')}</table><p>Звідки: ${escapeHtml(source)}${
+      page ? `<br>Сторінка: <a href="${escapeHtml(page)}">${escapeHtml(page)}</a>` : ''
+    }</p>${note ? `<p style="color:#b42318">${escapeHtml(note)}</p>` : ''}`,
+  };
+
+  const send = (recipients: { to: string[]; bcc?: string[] }) =>
+    fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...message, to: recipients.to, ...(recipients.bcc?.length && { bcc: recipients.bcc }) }),
+    });
+
+  let response = await send({ to, bcc });
+  // Resend refused the client's addresses (e.g. the sender domain isn't verified yet, or a typo):
+  // don't lose the lead — send it to the backup address alone
+  if (!response.ok && main.length && backup.length) {
+    console.error(
+      'lead: sending to the main recipients failed, using the backup',
+      response.status,
+      await response.text(),
+    );
+    response = await send({ to: backup });
+  }
+
+  if (!response.ok) {
+    console.error('lead: Resend error', response.status, await response.text());
+    return json({ ok: false, error: 'send' }, 500);
+  }
+  return json({ ok: true });
+}

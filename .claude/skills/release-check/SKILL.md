@@ -1,0 +1,82 @@
+---
+name: release-check
+description: Final site check before handing over to the client or releasing — the full checklist, screenshots at 8 widths, HTML validation, links, Lighthouse, unused styles. Use when the user says "check before handover", "release check", "ready to release", or after a review by the reviewer subagent.
+---
+
+# Pre-handover check
+
+Don't fix anything along the way: first collect the full report, then agree with the user on what to fix.
+
+## 1. Build
+- `npx astro check` and `npm run build` — no errors or warnings.
+- `npm run preview` — from here on check the built site, not dev.
+
+## 2. Automated checks
+| Check | How |
+|---|---|
+| HTML validity | `npx html-validate "dist/**/*.html"` |
+| CSS errors | `npx stylelint "dist/**/*.css"` (basic rules) or the W3C CSS validator for key pages |
+| CSS layers | in `dist/index.html` the `@layer tokens, reset, base, vendor, typography, components, utilities` declaration comes first in `<head>`; `!important` only in reduced-motion and autofill |
+| Links | walk `dist/`: every `<a>` has an `href`, internal ones lead to existing pages, anchors to existing `id`s; external ones have `rel="nofollow noreferrer noopener"` |
+| Images | every `<img>` has `alt`, `width`, `height`; `fetchpriority="high"` only in the hero |
+| Console | Playwright opens every page: no error, warning or log in the console |
+| Lighthouse | `npx lighthouse <url> --preset=desktop` and mobile for the home page and 1–2 typical pages: Performance, Accessibility, Best Practices, SEO |
+| Unused | classes from `global.css` missing in `dist/**/*.html`; components and scripts imported nowhere |
+| SEO files | `sitemap-index.xml` exists and lists all pages; `robots.txt` lists the sitemap (and disallows `/admin` with Sanity); `noindex` on previews |
+| Meta | every page has a unique `<title>` and `description`, `og:image`, `lang`, favicon |
+| Languages | code comments in English; Studio labels (with Sanity) and site content in the project's language |
+| Template leftovers | no placeholders from the template: `design/figma-variables.json` and the tokens come from this project's design (not the template's), the fonts are the design's, `logo.svg` and `public/` icons are the project's, `SITE` in `src/site.config.ts` is filled, the example section `Intro` is gone |
+
+## 3. Screenshots
+Playwright, full page, widths **2560 / 1920 / 1536 / 1440 / 1366 / 1024 / 834 / 390** → `.cache/release-screens/<page>/<width>.png`.
+Review them yourself: horizontal scroll, overflowing elements, overlaps, clipped text, empty space at 2560 (container centered), odd line breaks.
+
+## 4. Manual checklist (check in code and in the browser)
+- [ ] Mobile menu: opens, scroll locks without a jump, closes on a link and on rotation.
+- [ ] `<dialog>` modals: Esc, backdrop click, focus return; content scrolls in landscape.
+- [ ] Forms: validation ("empty" first, then email format, a separate error under each field), phone (digits and + only), loading, success, fail, the email arrives (`/api/lead` → Resend; Cloudflare variables are set).
+- [ ] Anchors stop at the top of the section, accounting for the header.
+- [ ] Sliders: disabled arrows at the ends.
+- [ ] Videos load only on click, on modal open or near the viewport.
+- [ ] States: hover / pressed / focus-visible on all interactive elements; empty states in CMS lists.
+<!-- sanity:start -->
+- [ ] Pagination and breadcrumbs — per `rules/seo.md` and `rules/sanity.md`.
+<!-- sanity:end -->
+<!-- static:start -->
+- [ ] Pagination and breadcrumbs — per `rules/seo.md`.
+<!-- static:end -->
+- [ ] 404 is built, favicon and OG image are in place.
+- [ ] The footer year is current.
+<!-- sanity:start -->
+- [ ] Sanity Studio: all fields are clear (`title` + `description`), required ones are marked, previews work, fields are filled with content.
+<!-- sanity:end -->
+
+## 4a. Launch on the client's domain
+Done once, when the site moves from `*.pages.dev` to the client's domain. **A test site that stays on `*.pages.dev` skips this section:** write «пропущено — тестовий сайт» in the report.
+- [ ] **Resend domain verified:** Resend → Domains → Add domain (the client's domain) → the DNS records are added where the domain is managed → status Verified. Without it Resend sends only to the Resend account email and other addresses get nothing.
+- [ ] `LEAD_EMAIL_FROM` in Cloudflare = an address on that domain, e.g. `Company <site@company.com>`.
+- [ ] Whose Resend account: if the client's, `RESEND_API_KEY` in Cloudflare is replaced with their key.
+<!-- sanity:start -->
+- [ ] Sanity → «Налаштування сайту → Заявки»: the client's addresses are filled in; a test lead reaches them, and the hidden copy reaches `LEAD_EMAIL_TO`.
+<!-- sanity:end -->
+<!-- static:start -->
+- [ ] `LEAD_EMAIL_TO` in Cloudflare = the client's address(es); a test lead reaches them.
+<!-- static:end -->
+- [ ] Cloudflare → the project → Custom domains: the domain is attached; `SITE.url` in `src/site.config.ts` and the `Sitemap:` line in `public/robots.txt` use it.
+<!-- sanity:start -->
+- [ ] Sanity → API → CORS origins: the new domain with Allow credentials (Studio at `/admin`).
+<!-- sanity:end -->
+- [ ] `SITE.noindex` in `src/site.config.ts` is `false`: the site is open to search engines.
+
+## 5. Report
+Write the report in Russian (the language used with the user):
+```
+## Release check — <дата>
+🔴 Блокирует сдачу: …
+🟡 Желательно исправить: …
+⚪ Мелочи: …
+Lighthouse (mobile / desktop): Perf 94/99, A11y 100/100, BP 100/100, SEO 100/100
+Скриншоты: .cache/release-screens/
+Запуск на домене клиента (4a): готово / пропущено — тестовий сайт
+После публикации (делает пользователь): добавить sitemap в Google Search Console.
+```

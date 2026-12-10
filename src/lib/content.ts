@@ -1,0 +1,47 @@
+// Content layer: pages and layouts get their data only from here, never from Sanity or src/data directly.
+// This variant: Astro + Sanity. Data comes from Sanity at build time; src/data/* is used only while
+// a whole section (or document) is missing in Sanity — an emptied field stays empty on the site.
+// The no-Sanity variant of this file lives in setup/static/ (npm run setup puts it here).
+import { fetchHomePage, fetchSettings } from './sanity/queries';
+import { OG_HEIGHT, OG_WIDTH, ogImageUrl } from './sanity/image';
+import * as home from '../data/home';
+import { settings as settingsContent } from '../data/settings';
+import type { HomePageData, SeoData, SettingsData } from './types';
+
+/** A section's data from Sanity, or the design content while the section is missing there */
+export function withDefaults<T extends object>(data: T | undefined | null, defaults: T): T {
+  return data ?? defaults;
+}
+
+export async function getSettings(): Promise<SettingsData> {
+  const data = await fetchSettings();
+  if (!data) return settingsContent;
+  return {
+    ...data,
+    requestPopup: withDefaults(data.requestPopup, settingsContent.requestPopup),
+    notFound: withDefaults(data.notFound, settingsContent.notFound),
+    leadForm: withDefaults(data.leadForm, settingsContent.leadForm),
+  };
+}
+
+export async function getHomePage(): Promise<HomePageData> {
+  const data = await fetchHomePage();
+  return {
+    intro: withDefaults(data?.intro, home.intro),
+    seo: data?.seo ?? home.homeSeo,
+  };
+}
+
+export interface ShareImage {
+  url: string;
+  width: number;
+  height: number;
+  alt?: string;
+}
+
+/** Social share image (og:image, 1200×630): the page's own → the site default */
+export async function getShareImage(seo: SeoData, settings: SettingsData): Promise<ShareImage | undefined> {
+  const source = [seo.ogImage, settings.ogImage].find((image) => image?.asset);
+  if (!source) return undefined;
+  return { url: ogImageUrl(source), width: OG_WIDTH, height: OG_HEIGHT, alt: source.alt };
+}

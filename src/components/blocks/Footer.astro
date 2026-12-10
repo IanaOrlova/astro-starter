@@ -1,0 +1,198 @@
+---
+// Footer — a starting point from the template, dark theme: restyle it per the project's design.
+// Logo and address; phone, email and its own menu (settings → "Контакти та футер"); social icons.
+import { sectionHref } from '../../lib/links';
+import Logo from '../../assets/svg/logo.svg';
+import { SITE } from '../../site.config';
+import Facebook from '../../assets/svg/social-facebook.svg';
+import Instagram from '../../assets/svg/social-instagram.svg';
+import Youtube from '../../assets/svg/social-youtube.svg';
+import type { SettingsData } from '../../lib/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  settings?: SettingsData;
+}
+
+const { settings = {}, class: className, ...rest } = Astro.props;
+const { address, phone, email } = settings;
+const nav = (settings.footerNav ?? []).filter((item) => item.label && item.href);
+const socials = [
+  { href: settings.facebook, label: 'Facebook', Icon: Facebook },
+  { href: settings.instagram, label: 'Instagram', Icon: Instagram },
+  { href: settings.youtube, label: 'YouTube', Icon: Youtube },
+].filter((social) => social.href);
+// tel: link — digits and "+" only
+const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : undefined;
+---
+
+<footer class:list={['footer', className]} data-theme="dark" {...rest}>
+  <div class="footer_inner container">
+    <div class="footer_top">
+      <div class="footer_brand">
+        <a href="/" class="footer_logo" aria-label={`${SITE.name} — на головну`}>
+          <Logo aria-hidden="true" />
+        </a>
+        {address && <address class="body-sm text-default-secondary footer_address">{address}</address>}
+      </div>
+
+      <div class="footer_right">
+        {(phone || email) && (
+          <div class="footer_contacts">
+            {phone && (
+              <a href={phoneHref} class="title-h5 footer_phone">
+                {phone}
+              </a>
+            )}
+            {email && (
+              <a href={`mailto:${email}`} class="body-md footer_link">
+                {email}
+              </a>
+            )}
+          </div>
+        )}
+        {nav.length > 0 && (
+          <nav aria-label="Меню у футері">
+            <ul class="footer_nav" role="list">
+              {nav.map((item) => (
+                <li>
+                  <a href={sectionHref(item.href, Astro.url.pathname)} class="body-md footer_link">
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+    </div>
+
+    {socials.length > 0 && (
+      <ul class="footer_socials" role="list">
+        {socials.map(({ href, label, Icon }) => (
+          <li>
+            <a href={href} class="footer_social" target="_blank" rel="nofollow noreferrer noopener" aria-label={label}>
+              <Icon aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</footer>
+
+<style is:global>
+  @layer components {
+    .footer {
+      padding-block: var(--section-padding-lg);
+      background-color: var(--bg-section);
+      color: var(--text-default-primary);
+    }
+
+    .footer_inner {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .footer_top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .footer_brand {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-2xl);
+      width: calc(305 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .footer_logo {
+      display: block;
+      width: calc(229 / 16 * 1rem * var(--fluid-scale));
+      height: calc(51.52 / 16 * 1rem * var(--fluid-scale));
+      color: var(--text-default-primary);
+    }
+
+    .footer_address {
+      font-style: normal;
+    }
+
+    .footer_right {
+      display: flex;
+      align-items: flex-start;
+      gap: calc(140 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .footer_contacts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+      width: calc(160 / 16 * 1rem * var(--fluid-scale));
+    }
+
+    .footer_phone {
+      white-space: nowrap;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    .footer_link {
+      color: var(--text-link-default);
+      white-space: nowrap;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    /* Two columns that fit their content, as in the design */
+    .footer_nav {
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      gap: var(--gap-3xl) var(--gap-4xl);
+    }
+
+    .footer_socials {
+      display: flex;
+      gap: var(--gap-lg);
+    }
+
+    .footer_social {
+      display: block;
+      width: var(--size-40);
+      height: var(--size-40);
+      color: var(--icon-default-clay-dark);
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .footer_phone:hover,
+      .footer_link:hover {
+        color: var(--text-link-hover);
+      }
+
+      .footer_social:hover {
+        color: var(--icon-default-clay-light);
+      }
+    }
+
+    @media (max-width: 991px) {
+      .footer_top {
+        flex-direction: column;
+        gap: var(--gap-3xl);
+      }
+
+      .footer_right {
+        justify-content: space-between;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 479px) {
+      .footer_inner {
+        gap: var(--size-40);
+      }
+
+      .footer_right {
+        flex-direction: column;
+        gap: var(--gap-3xl);
+      }
+    }
+  }
+</style>

@@ -1,0 +1,75 @@
+---
+// "Залишити заявку" popup: title and text on the left, the lead form on the right.
+// Title and text — settings.requestPopup; form texts — the home page CTA form (one place for the client).
+// Opened by any element with data-modal-open="request-popup".
+import Modal from '../ui/Modal.astro';
+import LeadForm from './LeadForm.astro';
+import type { LeadFormData } from '../../lib/types';
+
+interface Props {
+  title?: string;
+  text?: string;
+  form?: LeadFormData;
+}
+
+const { title, text, form } = Astro.props;
+---
+
+<Modal id="request-popup" class="request-modal" aria-labelledby={title ? 'request-modal-title' : undefined}>
+  <div class="request-modal_inner">
+    <div class="request-modal_head">
+      {title && (
+        <h2 class="title-h3" id="request-modal-title">
+          {title}
+        </h2>
+      )}
+      {text && <p class="body-lg text-default-secondary">{text}</p>}
+    </div>
+
+    {/* Form name (email subject): "request-popup" */}
+    <LeadForm formName="request-popup" data={form} class="request-modal_form" />
+  </div>
+</Modal>
+
+<style is:global>
+  @layer components {
+    /* Desktop: text on the left (580), form on the right (442) */
+    .request-modal_inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--gap-2xl);
+      padding: var(--gap-4xl) var(--container-padding-left-right);
+    }
+
+    .request-modal_head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-xl);
+      width: calc(580 / 16 * 1rem * var(--fluid-scale));
+      max-width: 100%;
+      /* Keeps the title clear of the close button */
+      padding-right: var(--gap-xl);
+    }
+
+    .request-modal_form {
+      width: calc(442 / 16 * 1rem * var(--fluid-scale));
+      max-width: 100%;
+      flex-shrink: 0;
+    }
+
+    /* Tablet: one column — text, then the form (442, as on desktop) */
+    @media (max-width: 991px) {
+      .request-modal_inner {
+        flex-direction: column;
+      }
+    }
+
+    /* Mobile: the form takes the full width */
+    @media (max-width: 479px) {
+      .request-modal_form {
+        width: 100%;
+      }
+    }
+  }
+</style>

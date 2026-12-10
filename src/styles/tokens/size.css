@@ -1,0 +1,44 @@
+/* Sizes: size primitives, Figma px → rem × fluid-scale
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
+
+@layer tokens {
+  :root {
+    --size-1: calc(1 / 16 * 1rem * var(--fluid-scale));
+    --size-2: calc(2 / 16 * 1rem * var(--fluid-scale));
+    --size-4: calc(4 / 16 * 1rem * var(--fluid-scale));
+    --size-6: calc(6 / 16 * 1rem * var(--fluid-scale));
+    --size-8: calc(8 / 16 * 1rem * var(--fluid-scale));
+    --size-10: calc(10 / 16 * 1rem * var(--fluid-scale));
+    --size-12: calc(12 / 16 * 1rem * var(--fluid-scale));
+    --size-14: calc(14 / 16 * 1rem * var(--fluid-scale));
+    --size-15: calc(15 / 16 * 1rem * var(--fluid-scale));
+    --size-16: calc(16 / 16 * 1rem * var(--fluid-scale));
+    --size-17: calc(17 / 16 * 1rem * var(--fluid-scale));
+    --size-18: calc(18 / 16 * 1rem * var(--fluid-scale));
+    --size-19: calc(19 / 16 * 1rem * var(--fluid-scale));
+    --size-20: calc(20 / 16 * 1rem * var(--fluid-scale));
+    --size-22: calc(22 / 16 * 1rem * var(--fluid-scale));
+    --size-24: calc(24 / 16 * 1rem * var(--fluid-scale));
+    --size-26: calc(26 / 16 * 1rem * var(--fluid-scale));
+    --size-28: calc(28 / 16 * 1rem * var(--fluid-scale));
+    --size-30: calc(30 / 16 * 1rem * var(--fluid-scale));
+    --size-32: calc(32 / 16 * 1rem * var(--fluid-scale));
+    --size-34: calc(34 / 16 * 1rem * var(--fluid-scale));
+    --size-36: calc(36 / 16 * 1rem * var(--fluid-scale));
+    --size-40: calc(40 / 16 * 1rem * var(--fluid-scale));
+    --size-44: calc(44 / 16 * 1rem * var(--fluid-scale));
+    --size-48: calc(48 / 16 * 1rem * var(--fluid-scale));
+    --size-52: calc(52 / 16 * 1rem * var(--fluid-scale));
+    --size-56: calc(56 / 16 * 1rem * var(--fluid-scale));
+    --size-58: calc(58 / 16 * 1rem * var(--fluid-scale));
+    --size-60: calc(60 / 16 * 1rem * var(--fluid-scale));
+    --size-62: calc(62 / 16 * 1rem * var(--fluid-scale));
+    --size-64: calc(64 / 16 * 1rem * var(--fluid-scale));
+    --size-68: calc(68 / 16 * 1rem * var(--fluid-scale));
+    --size-72: calc(72 / 16 * 1rem * var(--fluid-scale));
+    --size-80: calc(80 / 16 * 1rem * var(--fluid-scale));
+    --size-100: calc(100 / 16 * 1rem * var(--fluid-scale));
+    --size-120: calc(120 / 16 * 1rem * var(--fluid-scale));
+    --size-full: calc(9999 / 16 * 1rem * var(--fluid-scale));
+  }
+}

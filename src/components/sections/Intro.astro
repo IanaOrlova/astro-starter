@@ -1,0 +1,106 @@
+---
+// EXAMPLE SECTION — shows that tokens, text styles, the button, the popup form and images work.
+// Delete it when the first real section is built, together with: IntroData in lib/types.ts, `intro` in
+// data/home.ts, data/images.ts and lib/content.ts, assets/images/design/intro.jpg.
+// sanity:start
+// With Sanity also: the schema sanity/schemaTypes/sections/intro.ts (+ index.ts, homePage.ts), the query and SECTIONS
+// in scripts/sanity-seed.mjs.
+// sanity:end
+// Pattern: section → container → content; texts render only when filled; the theme is switchable.
+import Button from '../ui/Button.astro';
+import ContentImage from '../ui/ContentImage.astro';
+import { designImages } from '../../data/images';
+import { sectionTheme } from '../../lib/theme';
+import type { IntroData } from '../../lib/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  data?: IntroData;
+}
+
+const { data = {}, class: className, ...rest } = Astro.props;
+const { eyebrow, title, text, button } = data;
+---
+
+<section
+  data-theme={sectionTheme(data.theme)}
+  class:list={['intro', className]}
+  aria-labelledby={title ? 'intro-title' : undefined}
+  {...rest}
+>
+  <div class="intro_inner container">
+    <div class="intro_content">
+      {eyebrow && <p class="body-sm-caps text-default-secondary">{eyebrow}</p>}
+      {title && (
+        <h1 class="title-h1" id="intro-title">
+          {title}
+        </h1>
+      )}
+      {text && <p class="body-lg text-default-secondary">{text}</p>}
+      {button?.text && (
+        <Button
+          text={button.text}
+          href={button.href}
+          data-modal-open={button.href === '#request' ? 'request-popup' : undefined}
+          class="intro_button"
+        />
+      )}
+    </div>
+
+    <div class="intro_media">
+      <ContentImage
+        image={data.image}
+        fallback={designImages.intro}
+        sizes="(max-width: 991px) 100vw, 50vw"
+        priority
+        class="intro_image"
+      />
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  @layer components {
+    .intro {
+      padding-block: var(--section-padding-lg);
+      background-color: var(--bg-section);
+      color: var(--text-default-primary);
+    }
+
+    .intro_inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: var(--gap-4xl);
+    }
+
+    .intro_content {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--gap-lg);
+    }
+
+    .intro_button {
+      margin-top: var(--gap-md);
+    }
+
+    .intro_media {
+      aspect-ratio: 4 / 3;
+      border-radius: var(--border-radius-md);
+      overflow: clip;
+    }
+
+    .intro_image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @media (max-width: 991px) {
+      .intro_inner {
+        grid-template-columns: 1fr;
+        gap: var(--gap-2xl);
+      }
+    }
+  }
+</style>

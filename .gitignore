@@ -1,0 +1,27 @@
+# Dependencies and build
+node_modules/
+dist/
+.astro/
+
+# Secrets — only .env.example is in the repository
+.env
+.env.*
+!.env.example
+
+# Cache and temporary files
+.cache/
+.claude/.build-gate-stamp
+.claude/settings.local.json
+
+# System
+.DS_Store
+Thumbs.db
+*.log
+
+# Heavy Figma sources (kept locally): original PNGs and design screenshots
+design/assets/**/*.png
+design/frames/
+
+# Cloudflare local secrets (wrangler pages dev)
+.dev.vars
+.wrangler/

@@ -1,0 +1,13 @@
+# Все текстовые файлы храним с переводом строки LF (как форматирует Prettier)
+* text=auto eol=lf
+
+# Бинарные файлы не трогаем
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

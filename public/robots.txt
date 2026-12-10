@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+# sanity:start
+Disallow: /admin
+# sanity:end
+
+Sitemap: https://example.pages.dev/sitemap-index.xml

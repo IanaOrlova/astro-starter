@@ -1,0 +1,87 @@
+/* Semantic: spacing, radii, borders, font and icon sizes (change per breakpoint)
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
+
+@layer tokens {
+  :root {
+    --gap-tiny: var(--size-4);
+    --gap-xs: var(--size-6);
+    --gap-sm: var(--size-8);
+    --gap-md: var(--size-12);
+    --gap-lg: var(--size-16);
+    --gap-xl: var(--size-20);
+    --gap-2xl: var(--size-24);
+    --gap-3xl: var(--size-32);
+    --gap-4xl: var(--size-40);
+    --container-padding-left-right: var(--size-58);
+    --section-padding-sm: var(--size-60);
+    --section-padding-md: var(--size-80);
+    --section-padding-lg: var(--size-120);
+    --border-radius-xs: var(--size-8);
+    --border-radius-sm: var(--size-12);
+    --border-radius-md: var(--size-16);
+    --border-radius-lg: var(--size-20);
+    --border-radius-xl: var(--size-24);
+    --border-radius-full: var(--size-full);
+    --border-width-sm: max(1px, var(--size-1));
+    --border-width-md: max(1px, var(--size-2));
+    --border-width-lg: max(1px, var(--size-4));
+    --font-h1: var(--size-52);
+    --font-h2: var(--size-48);
+    --font-h3: var(--size-40);
+    --font-h4: var(--size-32);
+    --font-h5: var(--size-22);
+    --font-body-lg: var(--size-20);
+    --font-body-md: var(--size-18);
+    --font-body-sm: var(--size-16);
+    --font-link: var(--size-16);
+    --font-button: var(--size-15);
+    --font-placeholder: var(--size-16);
+    --font-caption: var(--size-14);
+    --icon-height-tiny: var(--size-20);
+    --icon-height-sm: var(--size-24);
+    --icon-height-md: var(--size-32);
+    --icon-height-lg: var(--size-40);
+    --stroke-width-sm: max(1px, var(--size-1));
+    --stroke-width-md: max(1px, calc(1.5 / 16 * 1rem * var(--fluid-scale)));
+    --stroke-width-lg: max(1px, var(--size-2));
+  }
+
+  @media (max-width: 991px) {
+    :root {
+      --container-padding-left-right: var(--size-40);
+      --section-padding-lg: var(--size-100);
+    }
+  }
+
+  @media (max-width: 479px) {
+    :root {
+      --gap-md: var(--size-8);
+      --gap-lg: var(--size-12);
+      --gap-xl: var(--size-16);
+      --gap-2xl: var(--size-20);
+      --gap-3xl: var(--size-24);
+      --gap-4xl: var(--size-24);
+      --container-padding-left-right: var(--size-20);
+      --section-padding-sm: var(--size-40);
+      --section-padding-md: var(--size-60);
+      --section-padding-lg: var(--size-80);
+      --border-radius-sm: var(--size-8);
+      --border-radius-md: var(--size-12);
+      --border-radius-lg: var(--size-16);
+      --border-radius-xl: var(--size-20);
+      --font-h1: var(--size-36);
+      --font-h2: var(--size-32);
+      --font-h3: var(--size-28);
+      --font-h4: var(--size-22);
+      --font-h5: var(--size-18);
+      --font-body-lg: var(--size-19);
+      --font-body-md: var(--size-16);
+      --font-body-sm: var(--size-15);
+      --font-link: var(--size-15);
+      --font-button: var(--size-14);
+      --font-placeholder: var(--size-15);
+      --icon-height-md: var(--size-28);
+      --icon-height-lg: var(--size-36);
+    }
+  }
+}

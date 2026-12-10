@@ -1,0 +1,88 @@
+// Content types of the pages and the site settings.
+// sanity:start
+// They match the projections in lib/sanity/queries.ts.
+// sanity:end
+// All fields are optional: a section doesn't break if a field is left empty.
+import type { ContentImage } from './content-image';
+
+export type { ContentImage };
+
+/** Section color themes = modes of the Figma "Color" collection (tokens/theme.css) */
+export type SectionTheme = 'default' | 'light' | 'dark';
+
+export interface ButtonData {
+  text?: string;
+  href?: string;
+}
+
+export interface NavItemData {
+  label?: string;
+  href?: string;
+}
+
+/** Example section (sections/Intro.astro): delete together with it */
+export interface IntroData {
+  /** Section color theme; empty / "default" = as in the design */
+  theme?: SectionTheme;
+  eyebrow?: string;
+  title?: string;
+  text?: string;
+  button?: ButtonData;
+  image?: ContentImage;
+}
+
+export interface FaqItemData {
+  question?: string;
+  answer?: string;
+}
+
+/** Lead form texts (blocks/LeadForm) */
+export interface LeadFormData {
+  namePlaceholder?: string;
+  phonePlaceholder?: string;
+  emailPlaceholder?: string;
+  commentPlaceholder?: string;
+  formatLabel?: string;
+  formatOptions?: string[];
+  submitText?: string;
+  waitingText?: string;
+  errorName?: string;
+  errorPhone?: string;
+  errorEmailEmpty?: string;
+  errorEmail?: string;
+  successTitle?: string;
+  successText?: string;
+  failText?: string;
+}
+
+export interface SeoData {
+  metaTitle?: string;
+  metaDescription?: string;
+  ogImage?: ContentImage;
+  noindex?: boolean;
+}
+
+export interface HomePageData {
+  intro?: IntroData;
+  seo?: SeoData;
+}
+
+export interface SettingsData {
+  siteTitle?: string;
+  metaDescription?: string;
+  /** Default share image (OG) */
+  ogImage?: ContentImage;
+  nav?: NavItemData[];
+  menuButton?: ButtonData;
+  address?: string;
+  phone?: string;
+  email?: string;
+  footerNav?: NavItemData[];
+  facebook?: string;
+  instagram?: string;
+  youtube?: string;
+  requestPopup?: { title?: string; text?: string };
+  notFound?: { title?: string; text?: string; buttonText?: string };
+  /** Lead form texts: the popup and every form on the site */
+  leadForm?: LeadFormData;
+}

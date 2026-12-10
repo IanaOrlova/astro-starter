@@ -1,0 +1,236 @@
+---
+// Header — a starting point from the template (restyle it per the project's design): logo, anchor menu on desktop, burger and full-screen menu on tablet / mobile.
+// Menu behavior — src/scripts/lenis-menu.js (data-header, data-menu-toggle, data-mobile-menu, data-menu-link).
+import { sectionHref } from '../../lib/links';
+import Logo from '../../assets/svg/logo.svg';
+import { SITE } from '../../site.config';
+import Button from '../ui/Button.astro';
+import type { ButtonData, NavItemData } from '../../lib/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  nav?: NavItemData[];
+  menuButton?: ButtonData;
+  /** Theme of the top bar: "dark" — light texts for pages with a dark first screen (404, Figma navbar on dark) */
+  theme?: 'default' | 'dark';
+}
+
+const { nav = [], menuButton, theme = 'default', class: className, ...rest } = Astro.props;
+const items = nav.filter((item) => item.label && item.href);
+---
+
+<header class:list={['header', className]} data-header {...rest}>
+  <div class="header_bar" data-header-bar data-theme={theme === 'dark' ? 'dark' : undefined}>
+    <div class="header_container container">
+      <a href="/" class="header_logo" aria-label={`${SITE.name} — на головну`}>
+        <Logo aria-hidden="true" />
+      </a>
+
+      {items.length > 0 && (
+        <nav class="desktop-only" aria-label="Головне меню">
+          <ul class="header_list">
+            {items.map((item) => (
+              <li>
+                <a href={sectionHref(item.href, Astro.url.pathname)} class="header_link button_text">
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <button
+        type="button"
+        class="header_burger desktop-hide"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label="Меню"
+      >
+        <span class="header_burger-line"></span>
+        <span class="header_burger-line"></span>
+        <span class="header_burger-line"></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="header_menu container desktop-hide" data-mobile-menu>
+    <nav aria-label="Мобільне меню">
+      <ul class="header_menu-list">
+        {items.map((item) => (
+          <li>
+            <a href={sectionHref(item.href, Astro.url.pathname)} class="header_menu-link title-h5" data-menu-link>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    {menuButton?.text && (
+      <Button
+        text={menuButton.text}
+        href={sectionHref(menuButton.href, Astro.url.pathname)}
+        variant="secondary"
+        class="header_menu-button"
+        data-menu-link
+        data-modal-open={menuButton.href === '#request' ? 'request-popup' : undefined}
+      />
+    )}
+  </div>
+</header>
+
+<style is:global>
+  @layer components {
+    .header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 100;
+    }
+
+    .header_bar {
+      padding-block: var(--gap-xl);
+      /* bg/section at 10% opacity — as in the Figma navbar */
+      background-color: color-mix(in srgb, var(--bg-section) 10%, transparent);
+      transition: background-color var(--duration-base) var(--ease-out);
+    }
+
+    /* After scrolling the header gets denser so it reads over any background */
+    .header[data-scrolled] .header_bar,
+    html[data-menu-open] .header_bar {
+      background-color: color-mix(in srgb, var(--bg-section) 85%, transparent);
+      backdrop-filter: blur(calc(8 / 16 * 1rem * var(--fluid-scale)));
+    }
+
+    .header_container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap-2xl);
+    }
+
+    .header_logo {
+      display: block;
+      flex-shrink: 0;
+      width: calc(142.31 / 16 * 1rem * var(--fluid-scale));
+      height: var(--size-32);
+      color: var(--text-link-default);
+    }
+
+    /* The burger always sits on a light (clay) square, so its lines stay dark in the dark bar too */
+    .header_bar[data-theme='dark'] .header_burger {
+      color: var(--text-always-primary);
+    }
+
+    .header_list {
+      display: flex;
+      gap: var(--gap-2xl);
+    }
+
+    .header_link {
+      display: block;
+      color: var(--text-link-default);
+      white-space: nowrap;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .header_link:hover {
+        color: var(--text-link-hover);
+      }
+    }
+
+    /* Burger (burger in Figma): a light 40×40 square with three lines, a cross when open */
+    .header_burger {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(5 / 16 * 1rem * var(--fluid-scale));
+      width: var(--size-40);
+      height: var(--size-40);
+      border-radius: var(--border-radius-xs);
+      background-color: var(--icon-default-clay-light);
+      color: var(--text-link-default);
+    }
+
+    .header_burger-line {
+      display: block;
+      width: var(--size-20);
+      height: 2px;
+      background-color: currentColor;
+      transition:
+        transform var(--duration-base) var(--ease-out),
+        opacity var(--duration-fast) var(--ease-out);
+    }
+
+    .header_burger[aria-expanded='true'] .header_burger-line:nth-child(1) {
+      transform: translateY(calc(7 / 16 * 1rem * var(--fluid-scale))) rotate(45deg);
+    }
+
+    .header_burger[aria-expanded='true'] .header_burger-line:nth-child(2) {
+      opacity: 0;
+    }
+
+    .header_burger[aria-expanded='true'] .header_burger-line:nth-child(3) {
+      transform: translateY(calc(-7 / 16 * 1rem * var(--fluid-scale))) rotate(-45deg);
+    }
+
+    /* Menu (menu in Figma): full screen under the header */
+    .header_menu {
+      position: fixed;
+      inset: calc(80 / 16 * 1rem * var(--fluid-scale)) 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--gap-4xl);
+      padding-block: var(--section-padding-md);
+      overflow-y: auto;
+      background-color: var(--bg-section);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--duration-base) var(--ease-out),
+        visibility var(--duration-base) var(--ease-out);
+    }
+
+    html[data-menu-open] .header_menu {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .header_menu-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--gap-3xl);
+    }
+
+    .header_menu-link {
+      color: var(--text-always-primary);
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .header_menu-link:hover {
+        color: var(--text-link-hover);
+      }
+    }
+
+    .header_menu-button {
+      width: 100%;
+    }
+
+    @media (max-width: 479px) {
+      .header_logo {
+        width: calc(124.52 / 16 * 1rem * var(--fluid-scale));
+        height: var(--size-28);
+      }
+
+      .header_menu {
+        inset: calc(72 / 16 * 1rem * var(--fluid-scale)) 0 0;
+      }
+    }
+  }
+</style>

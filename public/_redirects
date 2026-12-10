@@ -1,0 +1,5 @@
+# Cloudflare Pages redirects (https://developers.cloudflare.com/pages/configuration/redirects/)
+# sanity:start
+# Sanity Studio is a single-page app: every /admin/... route is served by /admin/index.html
+/admin/* /admin/ 200
+# sanity:end

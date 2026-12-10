@@ -1,0 +1,147 @@
+---
+// Form field from Figma (input field): input or textarea, a hidden label, an error message.
+// Validation attributes (data-form-required) — for src/scripts/forms.js.
+// Any other attributes go to the root element (.field)
+interface Props extends Omit<astroHTML.JSX.HTMLAttributes, 'inputmode'> {
+  id: string;
+  name: string;
+  label: string;
+  placeholder?: string;
+  type?: 'text' | 'tel' | 'email';
+  multiline?: boolean;
+  required?: boolean;
+  autocomplete?: astroHTML.JSX.InputHTMLAttributes['autocomplete'];
+  inputmode?: astroHTML.JSX.HTMLAttributes['inputmode'];
+  /** Error when the field is empty */
+  error?: string;
+  /** Error when the field is filled incorrectly (e.g. email) */
+  errorInvalid?: string;
+}
+
+const {
+  id,
+  name,
+  label,
+  placeholder,
+  type = 'text',
+  multiline = false,
+  required = false,
+  autocomplete,
+  inputmode,
+  error,
+  errorInvalid,
+  class: className,
+  ...rest
+} = Astro.props;
+const validation = required ? ({ 'data-form-required': '', 'aria-required': 'true' } as const) : {};
+---
+
+<div class:list={['field', className]} {...rest}>
+  <label for={id} class="sr-only">
+    {label}
+  </label>
+  {multiline ? (
+    <textarea id={id} name={name} placeholder={placeholder} class="field_input type--textarea" {...validation} />
+  ) : (
+    <input
+      id={id}
+      name={name}
+      type={type}
+      placeholder={placeholder}
+      autocomplete={autocomplete}
+      inputmode={inputmode}
+      class="field_input"
+      {...validation}
+    />
+  )}
+  {required && error && (
+    <p
+      class="field_error caption"
+      data-form-error
+      data-form-error-for={id}
+      data-error-empty={error}
+      data-error-invalid={errorInvalid}
+    >
+      {error}
+    </p>
+  )}
+</div>
+
+<style is:global>
+  @layer components {
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-tiny);
+      width: 100%;
+    }
+
+    .field_input {
+      width: 100%;
+      height: calc(54 / 16 * 1rem * var(--fluid-scale));
+      padding: var(--gap-lg);
+      border: max(1px, var(--border-width-sm)) solid var(--input-border-default);
+      border-radius: var(--border-radius-xs);
+      background-color: var(--input-bg-default);
+      color: var(--input-text-filled);
+      font-size: var(--font-placeholder);
+      line-height: 1.35;
+      outline: none;
+      transition:
+        border-color var(--duration-fast) var(--ease-out),
+        background-color var(--duration-fast) var(--ease-out);
+    }
+
+    /* iOS Safari zooms the page into a field whose text is under 16px.
+       On touch screens the field text is never smaller than 1rem, so it doesn't zoom. */
+    @media (pointer: coarse) {
+      .field_input {
+        font-size: max(1rem, var(--font-placeholder));
+      }
+    }
+
+    .field_input.type--textarea {
+      height: calc(108 / 16 * 1rem * var(--fluid-scale));
+      resize: none;
+    }
+
+    .field_input::placeholder {
+      color: var(--input-text-default);
+      opacity: 1;
+    }
+
+    @media (hover: hover) {
+      .field_input:hover {
+        border-color: var(--input-border-hover);
+      }
+    }
+
+    .field_input:focus {
+      border-color: var(--input-border-focus);
+      background-color: var(--input-bg-focus);
+    }
+
+    .field_input:focus-visible {
+      outline: 2px solid var(--input-border-focus);
+      outline-offset: 1px;
+    }
+
+    /* The error class is set by forms.js */
+    .field_input.error {
+      border-color: var(--input-border-error);
+      background-color: var(--input-bg-error);
+    }
+
+    .field_input:disabled {
+      border-color: var(--input-border-disabled);
+      background-color: var(--input-bg-disabled);
+      color: var(--input-text-disabled);
+    }
+
+    /* The message is shown by forms.js */
+    .field_error {
+      display: none;
+      color: var(--input-text-error);
+    }
+  }
+</style>

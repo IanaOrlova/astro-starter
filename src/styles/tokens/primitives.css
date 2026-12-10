@@ -1,0 +1,70 @@
+/* Primitives: base colors (never used directly in layout — only via theme.css), fonts, effects
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
+
+@layer tokens {
+  :root {
+    /* Colors */
+    --base-white: #ffffff;
+    --base-white-20a: #ffffff33;
+    --base-white-80a: #ffffffcc;
+    --natural-50: #f5f2f0;
+    --natural-100: #e6e3e1;
+    --natural-200: #d9d6d4;
+    --natural-300: #c7c4c3;
+    --natural-400: #a8a6a5;
+    --natural-500: #807c7a;
+    --natural-550: #706d6b;
+    --natural-600: #615d5b;
+    --natural-700: #474543;
+    --natural-800: #2c2927;
+    --natural-900: #1a1817;
+    --base-black: #000000;
+    --base-transparent: #ffffff00;
+    --base-overlay: #000000cc;
+    --clay-300: #f2efe7;
+    --clay-400: #d9d0c8;
+    --clay-500: #c0b0a3;
+    --brand-300: #bf302a;
+    --brand-400: #a6302c;
+    --brand-500: #892824;
+    --brand-600: #661e1b;
+    --error-50: #fef2f2;
+    --error-100: #fee2e2;
+    --error-200: #fecaca;
+    --error-300: #fca5a5;
+    --error-400: #f87171;
+    --error-450: #f45b5b;
+    --error-500: #ef4444;
+    --error-600: #dc2626;
+    --error-700: #b91c1c;
+    --error-800: #991b1b;
+    --error-900: #7f1d1d;
+    --warning-50: #fefce8;
+    --warning-100: #fef9c3;
+    --warning-200: #fef08a;
+    --warning-300: #fde047;
+    --warning-400: #facc15;
+    --warning-500: #eab308;
+    --warning-600: #ca8a04;
+    --warning-700: #a16207;
+    --warning-800: #854d0e;
+    --warning-900: #713f12;
+    --positive-50: #f0fdf4;
+    --positive-100: #dcfce7;
+    --positive-200: #bbf7d0;
+    --positive-300: #86efac;
+    --positive-400: #4ade80;
+    --positive-500: #22c55e;
+    --positive-600: #16a34a;
+    --positive-700: #15803d;
+    --positive-800: #166534;
+    --positive-900: #14532d;
+
+    /* Fonts */
+    --font-primary: 'Geist', system-ui, sans-serif;
+    --font-secondary: 'Roboto Mono', ui-monospace, monospace;
+
+    /* Effects */
+    --img-shadow: 0 0 calc(20 / 16 * 1rem * var(--fluid-scale)) 0 #00000033;
+  }
+}

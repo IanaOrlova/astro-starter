@@ -1,0 +1,30 @@
+---
+// Content image — this variant: Astro only (no CMS). Images are project files (src/data/images.ts),
+// output via <StaticImage>: <picture> with avif + webp, srcset, width/height against CLS.
+// The same props as the Sanity variant, so sections don't change: `image` (if the data sets one) wins over `fallback`.
+// Empty alt → "{Page title} - N" (N — image number on the page).
+import StaticImage from './StaticImage.astro';
+import type { DesignImage } from '../../data/images';
+import { SITE } from '../../site.config';
+
+interface Props extends Omit<astroHTML.JSX.ImgHTMLAttributes, 'src' | 'alt' | 'srcset' | 'width' | 'height'> {
+  image?: DesignImage;
+  /** Design image (src/data/images.ts) */
+  fallback?: DesignImage;
+  /** Image width on screen, e.g. "(max-width: 479px) 100vw, 50vw" */
+  sizes: string;
+  /** First screen: eager + fetchpriority="high" */
+  priority?: boolean;
+}
+
+const { image, fallback, sizes, priority = false, ...rest } = Astro.props;
+const source = image ?? fallback;
+
+let alt = '';
+if (source) {
+  Astro.locals.imageIndex = (Astro.locals.imageIndex ?? 0) + 1;
+  alt = source.alt?.trim() || `${Astro.locals.pageTitle ?? SITE.name} - ${Astro.locals.imageIndex}`;
+}
+---
+
+{source && <StaticImage src={source.src} sizes={sizes} alt={alt} priority={priority} {...rest} />}

@@ -1,0 +1,77 @@
+/* Element width in Figma grid columns: w-col-N (everywhere), tablet-w-col-N (480–991), mob-w-col-N (≤479)
+   GENERATED from design/figma-variables.json (node scripts/build-tokens.mjs). Do not edit by hand. */
+
+@layer utilities {
+  .w-col-1 {
+    width: var(--container-width-1col);
+  }
+  .w-col-2 {
+    width: var(--container-width-2col);
+  }
+  .w-col-3 {
+    width: var(--container-width-3col);
+  }
+  .w-col-4 {
+    width: var(--container-width-4col);
+  }
+  .w-col-5 {
+    width: var(--container-width-5col);
+  }
+  .w-col-6 {
+    width: var(--container-width-6col);
+  }
+  .w-col-7 {
+    width: var(--container-width-7col);
+  }
+  .w-col-8 {
+    width: var(--container-width-8col);
+  }
+  .w-col-9 {
+    width: var(--container-width-9col);
+  }
+  .w-col-10 {
+    width: var(--container-width-10col);
+  }
+  .w-col-11 {
+    width: var(--container-width-11col);
+  }
+  .w-col-12 {
+    width: var(--container-width-12col);
+  }
+
+  @media (min-width: 480px) and (max-width: 991px) {
+    .tablet-w-col-1 {
+      width: var(--container-width-1col);
+    }
+    .tablet-w-col-2 {
+      width: var(--container-width-2col);
+    }
+    .tablet-w-col-3 {
+      width: var(--container-width-3col);
+    }
+    .tablet-w-col-4 {
+      width: var(--container-width-4col);
+    }
+    .tablet-w-col-5 {
+      width: var(--container-width-5col);
+    }
+    .tablet-w-col-6 {
+      width: var(--container-width-6col);
+    }
+  }
+
+  @media (max-width: 479px) {
+    .mob-w-col-1 {
+      width: var(--container-width-1col);
+    }
+    .mob-w-col-2 {
+      width: var(--container-width-2col);
+    }
+    .mob-w-col-3 {
+      width: var(--container-width-3col);
+    }
+    .mob-w-col-4 {
+      width: var(--container-width-4col);
+    }
+  }
+}

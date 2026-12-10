@@ -1,0 +1,154 @@
+---
+// Modal window on the native <dialog>: Esc, backdrop click and the close button close it, focus returns to the trigger.
+// Open: any element with data-modal-open="<id>" (a link keeps its href as the no-JS fallback).
+// Page scroll is locked while open: lenis.stop() + overflow on <html> with scrollbar-gutter (no content jump).
+// data-lenis-prevent: a stopped Lenis swallows wheel and touch scrolling everywhere, so without it
+// a dialog taller than the screen could not be scrolled to its submit button.
+import CloseIcon from '../../assets/svg/close.svg';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  /** Unique id: triggers point to it with data-modal-open */
+  id: string;
+  /** Accessible name of the close button */
+  closeLabel?: string;
+}
+
+const { id, closeLabel = 'Закрити', class: className, ...rest } = Astro.props;
+---
+
+<dialog id={id} class:list={['modal', className]} data-modal data-lenis-prevent {...rest}>
+  <div class="modal_box" data-modal-box>
+    <button type="button" class="modal_close" aria-label={closeLabel} data-modal-close>
+      <CloseIcon aria-hidden="true" />
+    </button>
+    <slot />
+  </div>
+</dialog>
+
+<style is:global>
+  @layer components {
+    html:has(.modal[open]) {
+      overflow: hidden;
+    }
+
+    /* The dialog fills the screen and scrolls itself, so a box taller than the screen stays reachable */
+    .modal {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      max-height: none;
+      margin: 0;
+      padding: var(--container-padding-left-right);
+      border: 0;
+      background: transparent;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    /* One column no wider than the screen: percentages inside the box resolve against it */
+    .modal[open] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      place-items: center;
+    }
+
+    .modal::backdrop {
+      background-color: rgb(0 0 0 / 0.55);
+    }
+
+    .modal_box {
+      position: relative;
+      width: min(100%, var(--container-width-10col));
+      background-color: var(--bg-section);
+      color: var(--text-default-primary);
+    }
+
+    .modal_close {
+      position: absolute;
+      top: var(--gap-xl);
+      right: var(--gap-xl);
+      z-index: 1;
+      width: var(--size-20);
+      height: var(--size-20);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--icon-default-primary);
+      cursor: pointer;
+      transition: opacity var(--duration-fast) var(--ease-out);
+    }
+
+    /* Bigger tap area than the 20px icon */
+    .modal_close::before {
+      content: '';
+      position: absolute;
+      inset: calc(var(--size-12) * -1);
+    }
+
+    @media (hover: hover) {
+      .modal_close:hover {
+        opacity: 0.6;
+      }
+    }
+
+    /* Appearance: backdrop fades in, the box rises and fades in */
+    @media (prefers-reduced-motion: no-preference) {
+      .modal[open] .modal_box {
+        animation: modal-in var(--duration-base) var(--ease-out);
+      }
+
+      .modal[open]::backdrop {
+        animation: modal-fade var(--duration-base) var(--ease-out);
+      }
+    }
+
+    @keyframes modal-in {
+      from {
+        opacity: 0;
+        translate: 0 var(--size-24);
+      }
+    }
+
+    @keyframes modal-fade {
+      from {
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 991px) {
+      .modal_box {
+        width: 100%;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { lenis } from '../../scripts/lenis-menu.js';
+
+  // Triggers: a click opens the dialog by id; the link's own navigation (no-JS fallback) is cancelled
+  document.addEventListener('click', (event) => {
+    const trigger = (event.target as Element).closest<HTMLElement>('[data-modal-open]');
+    if (!trigger) return;
+    const dialog = document.getElementById(trigger.dataset.modalOpen ?? '');
+    if (!(dialog instanceof HTMLDialogElement)) return;
+    event.preventDefault();
+    dialog.showModal();
+    lenis?.stop();
+  });
+
+  document.querySelectorAll<HTMLDialogElement>('[data-modal]').forEach((dialog) => {
+    // Close button
+    dialog
+      .querySelectorAll('[data-modal-close]')
+      .forEach((button) => button.addEventListener('click', () => dialog.close()));
+
+    // Backdrop click: the click lands on the dialog itself (the area around the box), not inside the box
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+
+    // Esc closes natively; scroll comes back on any close
+    dialog.addEventListener('close', () => lenis?.start());
+  });
+</script>

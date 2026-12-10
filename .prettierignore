@@ -1,0 +1,7 @@
+dist
+node_modules
+.astro
+setup
+src/styles/tokens
+src/scripts/fluid.js
+_source
