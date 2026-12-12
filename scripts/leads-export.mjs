@@ -3,6 +3,8 @@
 //      npm run leads -- --staging       — the test site
 //      npm run leads -- --since=2027-01-01  — only leads from this date (UTC)
 //      npm run leads -- --local         — the local database of npm run preview:cf (a check without Cloudflare)
+//      npm run leads -- --check         — exits with an error if a lead of the last 25 hours wasn't emailed
+//                                         (run daily by .github/workflows/leads-check.yml: GitHub emails a failed run)
 // Needs Cloudflare access: `npx wrangler login` once (or CLOUDFLARE_API_TOKEN in the environment).
 // The file goes to leads/ (not committed: it holds personal data). Separator ";" and a BOM, so Excel with
 // a Ukrainian / Russian locale opens it in columns with Cyrillic intact; Google Sheets detects ";" itself.
@@ -13,6 +15,7 @@ import path from 'node:path';
 const args = process.argv.slice(2);
 const staging = args.includes('--staging');
 const local = args.includes('--local');
+const check = args.includes('--check');
 const since = args.find((arg) => arg.startsWith('--since='))?.split('=')[1];
 if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
   console.error('--since takes a date as YYYY-MM-DD');
@@ -34,9 +37,11 @@ const COLUMNS = [
   ['email_status', 'Лист'],
 ];
 
-const query = `SELECT ${COLUMNS.map(([column]) => column).join(', ')} FROM leads${
-  since ? ` WHERE created_at >= '${since}'` : ''
-} ORDER BY id`;
+const query = check
+  ? "SELECT id, created_at, form, email_status FROM leads WHERE email_status != 'sent' AND created_at >= strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-25 hours') ORDER BY id"
+  : `SELECT ${COLUMNS.map(([column]) => column).join(', ')} FROM leads${
+      since ? ` WHERE created_at >= '${since}'` : ''
+    } ORDER BY id`;
 
 // wrangler's own script, run by this Node without a shell: a shell would read ">=" in the query as a redirect
 const wrangler = path.resolve('node_modules/wrangler/bin/wrangler.js');
@@ -63,6 +68,19 @@ try {
 }
 
 const rows = JSON.parse(output)[0]?.results ?? [];
+
+if (check) {
+  if (!rows.length) {
+    console.log('All leads of the last 25 hours were emailed.');
+    process.exit(0);
+  }
+  // No personal data in the CI log: only ids, time, form and status
+  console.error(
+    `${rows.length} lead(s) were saved but NOT emailed — check RESEND_API_KEY / recipients, then npm run leads:`,
+  );
+  for (const row of rows) console.error(`  #${row.id} ${row.created_at} ${row.form || ''} ${row.email_status}`);
+  process.exit(1);
+}
 const STATUS = { sent: 'надіслано', failed: 'НЕ надіслано', pending: 'не надіслано' };
 
 /** One CSV cell: quoted when it holds the separator, quotes or line breaks */

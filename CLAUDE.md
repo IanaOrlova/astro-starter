@@ -106,6 +106,7 @@ Project settings (name, language, address per environment, `noindex` until launc
 <!-- sanity:start -->
 - `npm run sanity:seed`: upload the design content from `src/data` to Sanity (token in `.env`; `SANITY_DATASET=staging` for the test dataset).
 <!-- sanity:end -->
+- `npm run connect`: once at project start — Cloudflare, D1, Sanity, GitHub (see README); `-- --dry-run` changes nothing.
 - `npm run leads`: export the saved leads (Cloudflare D1) to CSV in `leads/` (`-- --staging`, `-- --since=YYYY-MM-DD`); needs `npx wrangler login` once.
 - `npm run screenshots`: Playwright screenshots 1536 / 768 / 390 → `.cache/screenshots/`.
 - `npm run preview:cf`: build + `wrangler dev` — a local check of the form endpoint (secrets from `.dev.vars`).

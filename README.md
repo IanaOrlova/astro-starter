@@ -13,22 +13,40 @@ The rules, skills and hooks for Claude live in `.claude/` and `CLAUDE.md`.
    - with Sanity — the Project ID (the project is created on the client's Sanity account at sanity.io/manage, you are added as a member).
 
    The script fills `site.config.mjs`, `wrangler.jsonc` (and with Sanity `sanity/env.ts`, the Studio address), removes everything the other mode needs (without Sanity: `sanity/`, `studio/`, the packages and docs), deletes itself and runs `npm install`.
-3. Tokens from the Figma design — ask Claude for the `figma-tokens` skill. It works **with Figma variables** and **without them** (Claude builds a draft table from the design for your approval).
-4. `npm run dev` → http://localhost:4321/ (with Sanity, the Studio: `cd studio && npm run dev` → http://localhost:3333/).
-5. Sections from Figma frames — the `figma-to-section` skill. Delete the example section `Intro` when the first real one is done.
+3. First commit on `main`, then `npm run connect` — Cloudflare, the lead databases, Sanity, GitHub, branch `dev` (see below). From here on work in `dev`.
+4. Tokens from the Figma design — ask Claude for the `figma-tokens` skill. It works **with Figma variables** and **without them** (Claude builds a draft table from the design for your approval).
+5. `npm run dev` → http://localhost:4321/ (with Sanity, the Studio: `cd studio && npm run dev` → http://localhost:3333/).
+6. Sections from Figma frames — the `figma-to-section` skill. Delete the example section `Intro` when the first real one is done.
 
-With Sanity, also: `SANITY_API_WRITE_TOKEN` in `.env` (see `.env.example`), then `npm run sanity:seed` (and `SANITY_DATASET=staging npm run sanity:seed`).
+With Sanity, the content of a new section is uploaded by `npm run sanity:seed` (`SANITY_API_WRITE_TOKEN` in `.env`, see `.env.example`; `SANITY_DATASET=staging` for the test dataset).
 
-## Hosting (Cloudflare Workers + GitHub Actions)
+## Connect the services: `npm run connect`
 
-- The first commit goes to `main`, branch `dev` is created from it right away. All work goes to `dev` (the test site), `main` gets only what the client confirmed.
-- `.github/workflows/deploy.yml`: a push to `main` → Worker `<slug>`, a push to `dev` → Worker `<slug>-staging` (always noindex); the "Run workflow" button redeploys. Other branches and pull requests only run the check (`check.yml`).
-- GitHub → Settings → Secrets and variables → Actions: `CLOUDFLARE_API_TOKEN` (a token with "Edit Cloudflare Workers"), `CLOUDFLARE_ACCOUNT_ID`.
-- Each Worker → Settings → Variables and Secrets, **type Secret**: `RESEND_API_KEY`, `LEAD_EMAIL_TO`, optionally `LEAD_EMAIL_FROM` — see `.dev.vars.example`.
-- The workers.dev subdomain of the Cloudflare account goes to `WORKERS_SUBDOMAIN` in `site.config.mjs`.
-- With Sanity: the datasets `production` and `staging`; two webhooks (one per dataset) → `https://api.github.com/repos/<owner>/<repo>/dispatches` with `{"event_type": "sanity-publish"}` / `"sanity-publish-staging"`; both site addresses in Sanity → API → CORS origins; `cd studio && npm run deploy` publishes the Studio.
-- Every lead is also saved to a Cloudflare D1 database (one per environment) before the email; `npm run leads` exports them to CSV (`leads/`, not committed).
-- Until launch the whole site is `noindex` (`PRODUCTION_NOINDEX` in `site.config.mjs`; the test site always).
+Once, right after `npm run setup` and the first commit on `main` (`git add -A && git commit -m "Project setup"`). Before it:
+- the GitHub repository with `origin` (Use this template → clone);
+- a Cloudflare account with a workers.dev subdomain (Workers & Pages → set it up once);
+- a Resend account (resend.com);
+- with Sanity: the project on the client's account (you are a member), `cd studio && npx sanity login`;
+- optionally the GitHub CLI (`winget install GitHub.cli`, `gh auth login`): sets the Actions secrets itself, otherwise the script tells you what to add by hand.
+
+`npm run connect -- --dry-run` checks access and lists what would happen. `npm run connect` asks for the keys (typed text is hidden, nothing is saved to files):
+
+| Key | Where |
+|---|---|
+| Cloudflare API token | My Profile → API Tokens → template "Edit Cloudflare Workers" + Account · D1 · Edit |
+| Resend API key | Resend → API Keys |
+| `LEAD_EMAIL_TO` | the backup recipient (your Resend account email until the client's domain is verified) |
+| GitHub token (Sanity only) | Settings → Developer settings → Fine-grained tokens: this repository only, Contents: Read and write. It expires — note the date |
+
+and then: fills the workers.dev address in `site.config.mjs`; creates the lead databases (live + test) in D1 and their table; with Sanity — the `staging` dataset, a Viewer token for the Worker, the design content in both datasets, two webhooks → GitHub, the Studio deploy; commits, creates `dev` from `main`; builds and deploys both Workers with their secrets; sets the GitHub Actions secrets; pushes `main` and `dev`. It can be run again: what exists is reused.
+
+## How it runs
+
+- All work goes to `dev` (the test site `<slug>-staging`, always noindex); `main` (the live site `<slug>`) gets only what the client confirmed. Code only flows dev → main.
+- `.github/workflows/deploy.yml`: a push to `main` / `dev` deploys its Worker; the "Run workflow" button redeploys; with Sanity a publish in the Studio rebuilds its environment. Other branches and pull requests only run the check (`check.yml`).
+- Every lead is saved to D1 before the email; `npm run leads` exports them to CSV (`leads/`, not committed). `leads-check.yml` checks daily that every lead was emailed and fails (GitHub emails you) if not.
+- Worker secrets: Cloudflare → the Worker → Settings → Variables and Secrets, always type Secret (`.dev.vars.example` lists them).
+- Until launch the whole site is `noindex` (`PRODUCTION_NOINDEX` in `site.config.mjs`; the test site always). Launch on the client's domain: `release-check` → 4a.
 
 ## What is a placeholder
 

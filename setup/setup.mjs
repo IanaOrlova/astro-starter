@@ -206,9 +206,6 @@ Next steps:
   1. Tokens from the Figma design: ask Claude to run the figma-tokens skill (works with and without Figma variables).
   2. npm run dev → http://localhost:4321/${useSanity ? '   Studio: cd studio && npm run dev → http://localhost:3333/' : ''}
   3. Build the sections from Figma frames (figma-to-section skill); delete the example section when the first real one is done.
-  4. Hosting: two Workers (${slug} for main, ${slug}-staging for dev) deployed by GitHub Actions — see README → Hosting.${
-    useSanity
-      ? '\n  5. Sanity: SANITY_API_WRITE_TOKEN in .env, then npm run sanity:seed (and SANITY_DATASET=staging for the test dataset).'
-      : ''
-  }
+  4. git add -A && git commit -m "Project setup" on main, then npm run connect: Cloudflare (Workers ${slug} / ${slug}-staging,
+     lead databases), ${useSanity ? 'Sanity (datasets, content, webhooks, Studio), ' : ''}GitHub (branch dev, Actions secrets). Try --dry-run first.
 `);
