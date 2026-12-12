@@ -16,11 +16,21 @@
 // a person can be fast). Dropped and marked submissions are logged
 // (Cloudflare → Workers & Pages → the Worker → Observability → Logs), without personal data.
 // The test Worker (branch dev) has SITE_ENV = "staging" (wrangler.jsonc): its emails say so in the subject.
-// Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
+// Storage: every valid lead is saved to D1 (binding LEADS, table "leads" from migrations/) BEFORE the email, and its
+// email_status is updated after (sent / failed). A saved lead is never lost: if the email fails, the visitor still gets
+// "ok" and the lead waits in the database (export: npm run leads). Without the binding or if D1 fails — email only.
+// Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 neither saved nor sent.
 
 // Main recipients: with Sanity — the client's addresses from «Заявки»; without Sanity — none (LEAD_EMAIL_TO gets everything)
 import { mainRecipients } from '../src/lib/lead-recipients';
 import { EMAIL_RE } from '../src/lib/email';
+
+/** D1 binding (wrangler.jsonc → d1_databases): only the methods used here */
+interface D1Database {
+  prepare(query: string): {
+    bind(...values: unknown[]): { run(): Promise<{ meta: { last_row_id?: number } }> };
+  };
+}
 
 /** Workers Rate Limiting binding (wrangler.jsonc → ratelimits) */
 interface RateLimiter {
@@ -36,6 +46,7 @@ export interface Env {
   /** "staging" on the test Worker (wrangler.jsonc → env.staging.vars); empty = production */
   SITE_ENV?: string;
   LEAD_LIMITER?: RateLimiter;
+  LEADS?: D1Database;
 }
 
 /** Form names → human titles for the email subject */
@@ -175,6 +186,49 @@ export async function handleLead(request: Request, env: Env): Promise<Response> 
     return json({ ok: false, error: 'invalid' }, 400);
   }
 
+  const page = pageAddress(field('page'), request);
+
+  // Save first: whatever happens to the email, the lead stays in the database
+  let leadId: number | undefined;
+  try {
+    const result = await env.LEADS?.prepare(
+      'INSERT INTO leads (form, name, phone, email, format, message, page, suspicious, spam_reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    )
+      .bind(
+        formName,
+        field('name'),
+        field('phone'),
+        email,
+        field('format'),
+        field('message'),
+        page,
+        suspicious ? 1 : 0,
+        note,
+      )
+      .run();
+    leadId = result?.meta.last_row_id;
+  } catch (error) {
+    console.error('lead: saving to D1 failed, email only', String(error));
+  }
+  const saved = leadId !== undefined;
+
+  /** Marks the saved lead sent / failed; a failed email of a saved lead still answers "ok" (nothing is lost) */
+  const finish = async (status: 'sent' | 'failed', error?: string) => {
+    if (saved) {
+      try {
+        await env.LEADS?.prepare('UPDATE leads SET email_status = ? WHERE id = ?').bind(status, leadId).run();
+      } catch (updateError) {
+        console.error('lead: updating email_status failed', String(updateError));
+      }
+    }
+    if (status === 'sent') return json({ ok: true });
+    if (saved) {
+      console.error('lead: email not sent, the lead is saved in D1 (npm run leads)', { id: leadId });
+      return json({ ok: true });
+    }
+    return json({ ok: false, error }, 500);
+  };
+
   // An invalid backup address (quotes or a line break pasted into the secret) is skipped, not sent to Resend:
   // Resend rejects the whole email for one bad address, and the lead would be lost
   const backupRaw = splitEmails(env.LEAD_EMAIL_TO);
@@ -186,7 +240,7 @@ export async function handleLead(request: Request, env: Env): Promise<Response> 
   }
   if (!env.RESEND_API_KEY) {
     console.error('lead: RESEND_API_KEY is not set');
-    return json({ ok: false, error: 'config' }, 500);
+    return finish('failed', 'config');
   }
 
   // Main recipients (CMS); the backup address gets a hidden copy (or everything, when Sanity has none)
@@ -196,12 +250,11 @@ export async function handleLead(request: Request, env: Env): Promise<Response> 
   const bcc = main.length ? backup.filter((address) => !main.includes(address)) : [];
   if (!to.length) {
     console.error('lead: no recipients (no main recipients and LEAD_EMAIL_TO is empty)');
-    return json({ ok: false, error: 'config' }, 500);
+    return finish('failed', 'config');
   }
 
   const source = FORM_TITLES[formName] ?? (formName || 'Сайт');
   const rows = FIELDS.filter(([name]) => field(name)).map(([name, label]) => [label, field(name)]);
-  const page = pageAddress(field('page'), request);
   const preview = ['name', 'phone', 'email'].map(field).filter(Boolean).join(', ');
 
   const message = {
@@ -247,7 +300,7 @@ export async function handleLead(request: Request, env: Env): Promise<Response> 
 
   if (!response.ok) {
     console.error('lead: Resend error', response.status, await response.text());
-    return json({ ok: false, error: 'send' }, 500);
+    return finish('failed', 'send');
   }
-  return json({ ok: true });
+  return finish('sent');
 }

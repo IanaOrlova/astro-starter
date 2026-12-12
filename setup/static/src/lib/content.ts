@@ -3,7 +3,8 @@
 import { getImage } from 'astro:assets';
 import * as home from '../data/home';
 import { settings } from '../data/settings';
-import type { HomePageData, SeoData, SettingsData } from './types';
+import { privacy } from '../data/privacy';
+import type { HomePageData, PrivacyPageData, SeoData, SettingsData } from './types';
 
 export { fallbackTexts } from '../data/settings';
 
@@ -16,6 +17,10 @@ export async function getHomePage(): Promise<HomePageData> {
     intro: home.intro,
     seo: home.homeSeo,
   };
+}
+
+export async function getPrivacyPage(): Promise<PrivacyPageData> {
+  return privacy;
 }
 
 export interface ShareImage {

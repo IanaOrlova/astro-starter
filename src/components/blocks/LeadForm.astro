@@ -25,6 +25,7 @@ const {
   formatOptions = [],
   submitText = 'Надіслати заявку',
   consentText,
+  consentLinkText,
   waitingText,
   errorName,
   errorPhone,
@@ -112,7 +113,16 @@ const id = (field: string) => `${formName}-${field}`;
         data-submit-button="true"
         data-waiting-text={waitingText || fallbackTexts.sending}
       />
-      {consentText && <p class="body-sm text-default-secondary">{consentText}</p>}
+      {(consentText || consentLinkText) && (
+        <p class="body-sm text-default-secondary">
+          {consentText}{' '}
+          {consentLinkText && (
+            <a href="/privacy" class="lead-form_consent-link">
+              {consentLinkText}
+            </a>
+          )}
+        </p>
+      )}
     </div>
   </form>
 
@@ -150,6 +160,17 @@ const id = (field: string) => `${formName}-${field}`;
       align-items: flex-start;
       gap: var(--gap-sm);
       width: 100%;
+    }
+
+    .lead-form_consent-link {
+      text-decoration: underline;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .lead-form_consent-link:hover {
+        color: var(--text-default-primary);
+      }
     }
 
     /* States after submit are shown by form-submit.js */

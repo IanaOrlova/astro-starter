@@ -1,6 +1,6 @@
 // GROQ queries: select only the needed fields. Add every new section with its image fields.
 import { sanityClient } from './client';
-import type { HomePageData, SettingsData } from '../types';
+import type { HomePageData, PrivacyPageData, SettingsData } from '../types';
 
 /** Image projection: asset with dimensions and lqip, hotspot and crop */
 const image = /* groq */ `{
@@ -12,6 +12,13 @@ const image = /* groq */ `{
 
 const homePageQuery = /* groq */ `*[_id == "homePage"][0]{
   intro{ ..., image${image} },
+  seo{ ..., ogImage${image} }
+}`;
+
+const privacyPageQuery = /* groq */ `*[_id == "privacyPage"][0]{
+  title,
+  updated,
+  body,
   seo{ ..., ogImage${image} }
 }`;
 
@@ -39,4 +46,8 @@ export async function fetchHomePage(): Promise<HomePageData | null> {
 
 export async function fetchSettings(): Promise<SettingsData | null> {
   return sanityClient.fetch<SettingsData | null>(settingsQuery);
+}
+
+export async function fetchPrivacyPage(): Promise<PrivacyPageData | null> {
+  return sanityClient.fetch<PrivacyPageData | null>(privacyPageQuery);
 }

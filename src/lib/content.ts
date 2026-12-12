@@ -2,11 +2,12 @@
 // This variant: Astro + Sanity. Data comes from Sanity at build time; src/data/* is used only while
 // a whole section (or document) is missing in Sanity — an emptied field stays empty on the site.
 // The no-Sanity variant of this file lives in setup/static/ (npm run setup puts it here).
-import { fetchHomePage, fetchSettings } from './sanity/queries';
+import { fetchHomePage, fetchPrivacyPage, fetchSettings } from './sanity/queries';
 import { OG_HEIGHT, OG_WIDTH, ogImageUrl } from './sanity/image';
 import * as home from '../data/home';
 import { settings as settingsContent } from '../data/settings';
-import type { HomePageData, SeoData, SettingsData } from './types';
+import { privacy } from '../data/privacy';
+import type { HomePageData, PrivacyPageData, SeoData, SettingsData } from './types';
 
 export { fallbackTexts } from '../data/settings';
 
@@ -42,6 +43,17 @@ export async function getHomePage(): Promise<HomePageData> {
     intro: withDefaults(data?.intro, home.intro),
     seo: data?.seo ?? home.homeSeo,
   };
+}
+
+/** Privacy policy (/privacy): the Sanity document, or the template text while it is missing.
+ *  Every page needs its title (the footer link): fetched once per build, like the settings */
+let privacyRequest: Promise<PrivacyPageData> | undefined;
+
+export function getPrivacyPage(): Promise<PrivacyPageData> {
+  const load = async () => withDefaults(await fetchPrivacyPage(), privacy);
+  if (import.meta.env.DEV) return load();
+  privacyRequest ??= load();
+  return privacyRequest;
 }
 
 export interface ShareImage {

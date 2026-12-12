@@ -1,7 +1,7 @@
 import type { StructureResolver } from 'sanity/structure';
 import { LEAD_SETTINGS_ID } from '../sanity/env';
 
-/** Studio menu for the client: only the home page and settings */
+/** Studio menu for the client: the pages, settings and lead recipients */
 export const structure: StructureResolver = (S) =>
   S.list()
     .title('Контент')
@@ -10,6 +10,10 @@ export const structure: StructureResolver = (S) =>
         .title('Головна сторінка')
         .id('homePage')
         .child(S.document().schemaType('homePage').documentId('homePage').title('Головна сторінка')),
+      S.listItem()
+        .title('Політика конфіденційності')
+        .id('privacyPage')
+        .child(S.document().schemaType('privacyPage').documentId('privacyPage').title('Політика конфіденційності')),
       S.divider(),
       S.listItem()
         .title('Налаштування сайту')

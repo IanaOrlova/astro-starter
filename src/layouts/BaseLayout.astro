@@ -10,7 +10,7 @@ import geistCyrillic from '@fontsource-variable/geist/files/geist-cyrillic-wght-
 import Header from '../components/blocks/Header.astro';
 import Footer from '../components/blocks/Footer.astro';
 import RequestModal from '../components/blocks/RequestModal.astro';
-import { getSettings, getShareImage } from '../lib/content';
+import { getPrivacyPage, getSettings, getShareImage } from '../lib/content';
 import type { SeoData } from '../lib/types';
 import { SITE, SITE_NOINDEX } from '../../site.config.mjs';
 
@@ -24,6 +24,7 @@ interface Props {
 
 const { title, seo = {}, headerTheme } = Astro.props;
 const settings = await getSettings();
+const privacy = await getPrivacyPage();
 
 Astro.locals.pageTitle = title;
 
@@ -130,7 +131,7 @@ const jsonLd = {
       <main id="main" class="main-content" tabindex="-1">
         <slot />
       </main>
-      <Footer settings={settings} />
+      <Footer settings={settings} privacyTitle={privacy.title || 'Політика конфіденційності'} />
     </div>
     <RequestModal title={settings.requestPopup?.title} text={settings.requestPopup?.text} form={settings.leadForm} />
 

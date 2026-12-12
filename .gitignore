@@ -11,6 +11,9 @@ dist/
 # Cache and temporary files
 .sanity/
 .cache/
+
+# Exported leads (npm run leads): personal data, never committed
+leads/
 .claude/.build-gate-stamp
 .claude/settings.local.json
 

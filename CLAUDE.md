@@ -68,7 +68,8 @@ Project settings (name, language, address per environment, `noindex` until launc
 - `src/assets/svg/logo.svg`, `public/favicon.*`, `public/apple-touch-icon.png`, `public/icon-*.png`: placeholders until the design's logo and icons are exported.
 - `SITE.themeColor` in `site.config.mjs`: the page background color of the design.
 - Texts in `src/data/*.ts` are Ukrainian placeholders: rewrite them in the project's language, including `fallbackTexts` in `src/data/settings.ts` (field errors, the sending text and the popup name used when a text is left empty).
-- Header, Footer, the 404 page and the request popup: working starting points, restyled per the design.
+- Header, Footer, the 404 page, the privacy page (`/privacy`) and the request popup: working starting points, restyled per the design.
+- The privacy policy text (`src/data/privacy.ts`): a Ukrainian starting text with `[…]` placeholders for the client's details; the client's lawyer checks it.
 
 ## Do not touch
 - `src/scripts/fluid.js`: the `--viewport-width` script, code must not change (protected by a hook).
@@ -105,5 +106,6 @@ Project settings (name, language, address per environment, `noindex` until launc
 <!-- sanity:start -->
 - `npm run sanity:seed`: upload the design content from `src/data` to Sanity (token in `.env`; `SANITY_DATASET=staging` for the test dataset).
 <!-- sanity:end -->
+- `npm run leads`: export the saved leads (Cloudflare D1) to CSV in `leads/` (`-- --staging`, `-- --since=YYYY-MM-DD`); needs `npx wrangler login` once.
 - `npm run screenshots`: Playwright screenshots 1536 / 768 / 390 → `.cache/screenshots/`.
 - `npm run preview:cf`: build + `wrangler dev` — a local check of the form endpoint (secrets from `.dev.vars`).

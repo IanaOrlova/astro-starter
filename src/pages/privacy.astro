@@ -1,0 +1,93 @@
+---
+// Privacy policy (/privacy): linked from the lead form's consent note and the footer.
+// Text — getPrivacyPage() (Sanity «Політика конфіденційності», or src/data/privacy.ts). A starting point from the
+// template: restyle it per the project's design.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPrivacyPage } from '../lib/content';
+import { portableTextToHtml } from '../lib/portable-text';
+
+const { title, updated, body, seo } = await getPrivacyPage();
+const pageTitle = title || 'Політика конфіденційності';
+---
+
+<BaseLayout title={pageTitle} seo={seo}>
+  <section class="privacy" aria-labelledby="privacy-title">
+    <div class="privacy_inner container">
+      <header class="privacy_head">
+        <h1 class="title-h2" id="privacy-title">
+          {pageTitle}
+        </h1>
+        {updated && <p class="body-sm text-default-secondary">{updated}</p>}
+      </header>
+      <div class="privacy_body" data-rich-text set:html={portableTextToHtml(body)} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  @layer components {
+    .privacy {
+      padding-block: var(--section-padding-lg);
+      background-color: var(--bg-section);
+      color: var(--text-default-primary);
+    }
+
+    .privacy_inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-3xl);
+    }
+
+    .privacy_head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+
+    /* A readable line length; the rich text inside gets its text style classes from portableTextToHtml */
+    .privacy_head,
+    .privacy_body {
+      width: var(--container-width-8col);
+      max-width: 100%;
+    }
+
+    .privacy_body > * + * {
+      margin-top: var(--gap-md);
+    }
+
+    .privacy_body > :is(h2, h3) {
+      margin-top: var(--gap-2xl);
+    }
+
+    .privacy_body :is(ul, ol) {
+      padding-left: 1.25em;
+      list-style: disc;
+    }
+
+    .privacy_body ol {
+      list-style: decimal;
+    }
+
+    .privacy_body li + li {
+      margin-top: var(--gap-xs);
+    }
+
+    .privacy_body a {
+      color: var(--text-link-default);
+      text-decoration: underline;
+    }
+
+    @media (hover: hover) {
+      .privacy_body a:hover {
+        text-decoration: none;
+      }
+    }
+
+    @media (max-width: 991px) {
+      .privacy_head,
+      .privacy_body {
+        width: 100%;
+      }
+    }
+  }
+</style>

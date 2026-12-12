@@ -13,12 +13,14 @@
     "preview:cf": "npm run build && wrangler dev",
     "sanity:seed": "node scripts/sanity-seed.mjs",
     "tokens": "node scripts/build-tokens.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "leads": "node scripts/leads-export.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource/roboto-mono": "^5.3.1",
+    "@portabletext/to-html": "^6.0.0",
     "@sanity/client": "^8.18.0",
     "@sanity/image-url": "^2.2.0",
     "astro": "^7.4.14",

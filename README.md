@@ -27,6 +27,7 @@ With Sanity, also: `SANITY_API_WRITE_TOKEN` in `.env` (see `.env.example`), then
 - Each Worker → Settings → Variables and Secrets, **type Secret**: `RESEND_API_KEY`, `LEAD_EMAIL_TO`, optionally `LEAD_EMAIL_FROM` — see `.dev.vars.example`.
 - The workers.dev subdomain of the Cloudflare account goes to `WORKERS_SUBDOMAIN` in `site.config.mjs`.
 - With Sanity: the datasets `production` and `staging`; two webhooks (one per dataset) → `https://api.github.com/repos/<owner>/<repo>/dispatches` with `{"event_type": "sanity-publish"}` / `"sanity-publish-staging"`; both site addresses in Sanity → API → CORS origins; `cd studio && npm run deploy` publishes the Studio.
+- Every lead is also saved to a Cloudflare D1 database (one per environment) before the email; `npm run leads` exports them to CSV (`leads/`, not committed).
 - Until launch the whole site is `noindex` (`PRODUCTION_NOINDEX` in `site.config.mjs`; the test site always).
 
 ## What is a placeholder

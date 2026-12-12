@@ -151,6 +151,8 @@ const namespaceId = () => String(10000 + Math.floor(Math.random() * 89_000_000))
 replaceIn('wrangler.jsonc', [
   [/"name": "project"/, `"name": "${slug}"`],
   [/"name": "project-staging"/, `"name": "${slug}-staging"`],
+  [/"database_name": "project-leads"/, `"database_name": "${slug}-leads"`],
+  [/"database_name": "project-staging-leads"/, `"database_name": "${slug}-staging-leads"`],
   [/"namespace_id": "1001"/, `"namespace_id": "${namespaceId()}"`],
   [/"namespace_id": "1002"/, `"namespace_id": "${namespaceId()}"`],
 ]);

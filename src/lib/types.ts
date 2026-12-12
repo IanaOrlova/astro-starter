@@ -4,6 +4,7 @@
 // sanity:end
 // All fields are optional: a section doesn't break if a field is left empty.
 import type { ContentImage } from './content-image';
+import type { PortableTextBlock } from './portable-text';
 
 export type { ContentImage };
 
@@ -47,6 +48,8 @@ export interface LeadFormData {
   submitText?: string;
   /** Personal data consent note under the button */
   consentText?: string;
+  /** Link to the privacy policy at the end of the consent note */
+  consentLinkText?: string;
   waitingText?: string;
   errorName?: string;
   errorPhone?: string;
@@ -62,6 +65,16 @@ export interface SeoData {
   metaDescription?: string;
   ogImage?: ContentImage;
   noindex?: boolean;
+}
+
+/** Privacy policy page (/privacy) */
+export interface PrivacyPageData {
+  title?: string;
+  /** A line under the title, e.g. the edition date */
+  updated?: string;
+  /** Rich text: headings, paragraphs, lists, links */
+  body?: PortableTextBlock[];
+  seo?: SeoData;
 }
 
 export interface HomePageData {

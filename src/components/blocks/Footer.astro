@@ -11,9 +11,11 @@ import type { SettingsData } from '../../lib/types';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
   settings?: SettingsData;
+  /** Privacy policy link text (the page title); no link when empty */
+  privacyTitle?: string;
 }
 
-const { settings = {}, class: className, ...rest } = Astro.props;
+const { settings = {}, privacyTitle, class: className, ...rest } = Astro.props;
 const { address, phone, email } = settings;
 const nav = (settings.footerNav ?? []).filter((item) => item.label && item.href);
 const socials = [
@@ -65,6 +67,12 @@ const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : undefined;
         )}
       </div>
     </div>
+
+    {privacyTitle && (
+      <a href="/privacy" class="body-sm footer_link footer_privacy">
+        {privacyTitle}
+      </a>
+    )}
 
     {socials.length > 0 && (
       <ul class="footer_socials" role="list">
@@ -146,6 +154,11 @@ const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : undefined;
       display: grid;
       grid-template-columns: repeat(2, max-content);
       gap: var(--gap-3xl) var(--gap-4xl);
+    }
+
+    .footer_privacy {
+      align-self: flex-start;
+      margin-top: var(--gap-2xl);
     }
 
     .footer_socials {

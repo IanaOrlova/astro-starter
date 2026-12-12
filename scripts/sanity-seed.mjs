@@ -8,6 +8,7 @@ import { createClient } from '@sanity/client';
 import { apiVersion, dataset, projectId } from '../sanity/env.ts';
 import * as home from '../src/data/home.ts';
 import { settings } from '../src/data/settings.ts';
+import { privacy } from '../src/data/privacy.ts';
 import { uploadImage } from './lib/sanity-images.mjs';
 
 try {
@@ -88,5 +89,12 @@ async function seedHomePage() {
   console.log('homePage: written');
 }
 
+async function seedPrivacyPage() {
+  if (!force && (await exists('privacyPage'))) return console.log('privacyPage: exists, skipping');
+  await client.createOrReplace({ _id: 'privacyPage', _type: 'privacyPage', ...privacy });
+  console.log('privacyPage: written');
+}
+
 await seedSettings();
+await seedPrivacyPage();
 await seedHomePage();
