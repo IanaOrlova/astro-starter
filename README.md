@@ -33,7 +33,7 @@ Once, right after `npm run setup` and the first commit on `main` (`git add -A &&
 
 | Key | Where |
 |---|---|
-| Cloudflare API token | My Profile → API Tokens → template "Edit Cloudflare Workers" + Account · D1 · Edit |
+| Cloudflare API token | My Profile → API Tokens → template "Edit Cloudflare Workers" (check that D1 · Edit is ticked), no IP filter |
 | Resend API key | Resend → API Keys |
 | `LEAD_EMAIL_TO` | the backup recipient (your Resend account email until the client's domain is verified) |
 | GitHub token (Sanity only) | Settings → Developer settings → Fine-grained tokens: this repository only, Contents: Read and write. It expires — note the date |

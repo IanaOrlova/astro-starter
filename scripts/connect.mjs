@@ -157,7 +157,7 @@ if (useSanity) {
 // ======================================================================================
 step('Keys (typed text is hidden, nothing is saved)');
 info('Cloudflare → My Profile → API Tokens → Create Token → template "Edit Cloudflare Workers",');
-info('add the permission Account · D1 · Edit, and choose your account.');
+info('check that D1 · Edit is ticked in it (add it if not), choose the account, no IP filter.');
 cfToken = await ask('Cloudflare API token', { secret: true });
 
 // Cloudflare first: a wrong token stops here, before anything is created
@@ -391,6 +391,10 @@ if (run('git', ['diff', '--cached', '--quiet']).status !== 0) {
 if (run('git', ['rev-parse', '--verify', 'dev']).status !== 0) {
   must('git', ['branch', 'dev']);
   ok('branch dev created from main');
+} else if (run('git', ['merge-base', '--is-ancestor', 'dev', 'main']).status === 0) {
+  // A rerun: dev has no work of its own yet, so it follows main (fixes committed between runs)
+  must('git', ['branch', '-f', 'dev', 'main']);
+  ok('branch dev moved up to main');
 }
 
 // ======================================================================================

@@ -22,7 +22,9 @@ interface Props {
   headerTheme?: 'default' | 'dark';
 }
 
-const { title, seo = {}, headerTheme } = Astro.props;
+const { title, headerTheme } = Astro.props;
+// Sanity returns null for an empty object field, so a destructuring default is not enough.
+const seo: SeoData = Astro.props.seo ?? {};
 const settings = await getSettings();
 const privacy = await getPrivacyPage();
 
