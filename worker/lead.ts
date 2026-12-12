@@ -1,5 +1,7 @@
-// Cloudflare Pages Function: POST /api/lead — receives the site's lead forms and sends them by email via Resend.
-// Settings (Cloudflare → the Pages project → Settings → Variables and Secrets; locally — .dev.vars):
+// POST /api/lead — receives the site's lead forms and sends them by email via Resend.
+// Called by the Worker (worker/index.ts) for every request to /api/lead.
+// Settings (Cloudflare → the Worker → Settings → Variables and Secrets, always type Secret: a deploy overwrites
+// plain-text dashboard variables; locally — .dev.vars):
 //   RESEND_API_KEY  — secret, Resend API key (resend.com → API Keys)
 //   LEAD_EMAIL_TO   — backup recipient: gets every submission when there are no main recipients,
 //                     a hidden copy (bcc) otherwise, and everything if sending to the main recipients fails
@@ -7,24 +9,29 @@
 //                     read on every submission, so they change without a rebuild; without a CMS: none).
 //                     Without a verified domain Resend delivers only to the Resend account email.
 //   LEAD_EMAIL_FROM — sender; default "Site <onboarding@resend.dev>" (works without a domain)
-// Spam protection: a honeypot field, a minimum fill time and a simple per-IP rate limit. Both signs (trap + speed) —
+// Spam protection: a honeypot field, a minimum fill time and a per-IP rate limit (Workers Rate Limiting binding
+// LEAD_LIMITER from wrangler.jsonc; without it — a best-effort in-memory limit). Both signs (trap + speed) —
 // dropped as a bot; one sign — sent, marked in the subject, so a real person is never lost (autofill can fill the trap,
 // a person can be fast). Dropped and marked submissions are logged
-// (Cloudflare → Workers & Pages → the project → Functions → Logs), without personal data.
+// (Cloudflare → Workers & Pages → the Worker → Observability → Logs), without personal data.
+// The test Worker (branch dev) has SITE_ENV = "staging" (wrangler.jsonc): its emails say so in the subject.
 // Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
 
 // Main recipients: with Sanity — the client's addresses from site settings; without Sanity — none (LEAD_EMAIL_TO gets everything)
-import { mainRecipients } from '../../src/lib/lead-recipients';
+import { mainRecipients } from '../src/lib/lead-recipients';
 
-interface Env {
+/** Workers Rate Limiting binding (wrangler.jsonc → ratelimits) */
+interface RateLimiter {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
+export interface Env {
   RESEND_API_KEY?: string;
   LEAD_EMAIL_TO?: string;
   LEAD_EMAIL_FROM?: string;
-}
-
-interface Context {
-  request: Request;
-  env: Env;
+  /** "staging" on the test Worker (wrangler.jsonc → env.staging.vars); empty = production */
+  SITE_ENV?: string;
+  LEAD_LIMITER?: RateLimiter;
 }
 
 /** Form names → human titles for the email subject */
@@ -46,16 +53,29 @@ const MIN_FILL_MS = 3000; // faster than this — a bot
 const RATE_LIMIT = 5; // submissions per IP …
 const RATE_WINDOW_MS = 60_000; // … per minute
 
-// Best-effort limit: lives in the memory of one Cloudflare isolate, so it is not global, but it stops a bot
-// hammering the form from one address. A strict limit needs KV or Cloudflare's rate limiting rules.
+// Fallback limit when the binding is missing: lives in the memory of one isolate, so it is not global,
+// but it stops a bot hammering the form from one address.
 const hits = new Map<string, number[]>();
 
-function isRateLimited(ip: string): boolean {
+function isRateLimitedInMemory(ip: string): boolean {
   const now = Date.now();
   const recent = (hits.get(ip) ?? []).filter((time) => now - time < RATE_WINDOW_MS);
   recent.push(now);
   hits.set(ip, recent);
   return recent.length > RATE_LIMIT;
+}
+
+/** Per-IP limit: the Cloudflare binding (shared across all locations) when present, else the in-memory one */
+async function isRateLimited(ip: string, env: Env): Promise<boolean> {
+  if (env.LEAD_LIMITER) {
+    try {
+      return !(await env.LEAD_LIMITER.limit({ key: ip })).success;
+    } catch {
+      // the limiter failing must never block a real lead
+      return false;
+    }
+  }
+  return isRateLimitedInMemory(ip);
 }
 
 const json = (body: object, status = 200) =>
@@ -100,7 +120,7 @@ const splitEmails = (value = '') =>
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
-export async function onRequestPost({ request, env }: Context): Promise<Response> {
+export async function handleLead(request: Request, env: Env): Promise<Response> {
   let data: FormData;
   try {
     data = await request.formData();
@@ -140,7 +160,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     console.log('lead: marked as possible spam', { form: formName, trapFilled, elapsed: field('elapsed') });
   }
 
-  if (isRateLimited(request.headers.get('CF-Connecting-IP') ?? 'unknown')) {
+  if (await isRateLimited(request.headers.get('CF-Connecting-IP') ?? 'unknown', env)) {
     return json({ ok: false, error: 'rate' }, 429);
   }
 
@@ -157,7 +177,8 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   }
 
   // Main recipients (CMS); the backup address gets a hidden copy (or everything, when Sanity has none)
-  const main = await mainRecipients();
+  const staging = env.SITE_ENV === 'staging';
+  const main = await mainRecipients({ staging });
   const to = main.length ? main : backup;
   const bcc = main.length ? backup.filter((address) => !main.includes(address)) : [];
   if (!to.length) {
@@ -174,7 +195,7 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
     from: env.LEAD_EMAIL_FROM || 'Site <onboarding@resend.dev>',
     reply_to: email,
     // The time keeps every submission a separate email (Gmail threads emails with the same subject)
-    subject: `${suspicious ? '[можливо спам] ' : ''}Нова заявка: ${field('name')} — ${source}, ${kyivTime()}`,
+    subject: `${staging ? '[ТЕСТОВИЙ САЙТ] ' : ''}${suspicious ? '[можливо спам] ' : ''}Нова заявка: ${field('name')} — ${source}, ${kyivTime()}`,
     text: [
       ...rows.map(([label, value]) => `${label}: ${value}`),
       '',

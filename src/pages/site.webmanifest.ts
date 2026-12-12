@@ -2,7 +2,7 @@
 // Icons — public/icon-192.png and icon-512.png (the web clip from the design); colors — SITE.themeColor.
 import type { APIRoute } from 'astro';
 import { getSettings } from '../lib/content';
-import { SITE } from '../site.config';
+import { SITE } from '../../site.config.mjs';
 
 export const GET: APIRoute = async () => {
   const settings = await getSettings();

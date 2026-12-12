@@ -1,5 +1,5 @@
 import { defineField } from 'sanity';
-import { apiVersion } from '../env';
+import { apiVersion } from '../../sanity/env';
 
 /** Section color themes: the modes of the Figma "Color" collection (src/styles/tokens/theme.css) */
 export const SECTION_THEMES = ['default', 'light', 'dark'] as const;

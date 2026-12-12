@@ -1,16 +1,31 @@
 # Sanity CMS
 
-Studio is embedded in the site at `/admin` (`@sanity/astro` + `@astrojs/react`). The site is static: publish in Sanity → webhook (a Cloudflare Pages deploy hook) → rebuild on Cloudflare.
+The Studio is a **separate app** in `studio/` (its own `package.json`: `sanity`, `react`, `styled-components`), hosted by Sanity at `<slug>.sanity.studio` (`cd studio && npm run deploy`; `studioHost` in `studio/sanity.cli.ts`). The site does not depend on it: it reads content with `@sanity/client` (`src/lib/sanity/client.ts`), and its `/admin` redirects to the hosted Studio. Shared constants (project id, datasets, api version) live in `sanity/env.ts` — no dependencies, imported by the site, the Studio, scripts and the Worker. Why separate: the Studio pulls ~1300 packages and all their `npm audit` findings into the site. The site is static: publish in Sanity → webhook → GitHub `repository_dispatch` (`sanity-publish`) → the Deploy workflow rebuilds and deploys.
 Goal — **the client changes texts and images themselves**, without breaking anything and without asking the developer.
+
+## Environments
+| | Live | Test |
+|---|---|---|
+| Branch | `main` | `dev` |
+| Worker | `<slug>` | `<slug>-staging` (`wrangler.jsonc` → `env.staging`) |
+| Dataset | `production` | `staging` |
+| Studio workspace | «<name>» (opens by default) | «<name> — тестовий» |
+| Webhook → GitHub | `sanity-publish` | `sanity-publish-staging` |
+
+- The build picks the dataset, the address and noindex by `SITE_ENV` (`site.config.mjs`); the Worker reads lead recipients from the dataset of its environment (`SITE_ENV` var of the test Worker), test leads come with «[ТЕСТОВИЙ САЙТ]» in the subject.
+- New fields and seeding: first on `staging` (`SANITY_DATASET=staging npm run sanity:seed`), then on `production` when the change goes to `main`.
+- Refresh test content from live (overwrites staging): `cd studio && npx sanity dataset export production prod.tar.gz && npx sanity dataset import prod.tar.gz staging --replace`. Never the other way round: production is the client's content.
 
 ## Structure
 ```
-sanity/
+studio/
 ├─ schemaTypes/
 │  ├─ documents/   # page, post, settings (singleton), redirect…
 │  ├─ sections/    # one object schema per section: hero, about, faq…
 │  └─ objects/     # seo, link, button, imageWithAlt…
-└─ structure.ts    # a convenient Studio menu for the client
+├─ structure.ts    # a convenient Studio menu for the client
+└─ sanity.config.ts / sanity.cli.ts
+sanity/env.ts      # project id, datasets, api version (shared)
 src/lib/sanity/    # client, GROQ queries, image helpers
 ```
 - Section = component `sections/About.astro` + schema `about` with the same name.
@@ -34,7 +49,7 @@ src/lib/sanity/    # client, GROQ queries, image helpers
 - **Defaults** from `src/data/*.ts` (through `withDefaults` in `src/lib/content.ts`) are used only when a whole section is missing in Sanity (before seeding), never field by field: an emptied field stays empty on the site.
 - Group fields (`groups` / `fieldsets`): content, media, settings, SEO.
 - Variants the client switches — `options.list` with clear labels and `layout: 'radio'`.
-- **Section theme** (the modes of the Figma `Color` collection: default / light / dark): `themeField()` from `sanity/schemaTypes/helpers.ts`, in a «Налаштування» group if the schema has groups; the component puts `data-theme={sectionTheme(data.theme)}` (`src/lib/theme.ts`) on its `<section>`. Only for sections with a solid background whose colors come from the theme tokens; sections with a full-size photo background (text in `text-always-*`) don't get it. Check every section in all three themes (screenshots) before handing it over.
+- **Section theme** (the modes of the Figma `Color` collection: default / light / dark): `themeField()` from `studio/schemaTypes/helpers.ts`, in a «Налаштування» group if the schema has groups; the component puts `data-theme={sectionTheme(data.theme)}` (`src/lib/theme.ts`) on its `<section>`. Only for sections with a solid background whose colors come from the theme tokens; sections with a full-size photo background (text in `text-always-*`) don't get it. Check every section in all three themes (screenshots) before handing it over.
 - A `preview` on documents and array items, so the client sees what is where.
 - **Fields are not empty from the start:** after creating a schema, upload the current design content to Sanity (`npm run sanity:seed`, texts from `src/data/*.ts`; add the section to `SECTIONS` in the script), so the client edits ready content instead of filling from scratch.
 
@@ -48,7 +63,7 @@ src/lib/sanity/    # client, GROQ queries, image helpers
 A `seo` object on every page and CMS document: `metaTitle`, `metaDescription`, `ogImage`, `noindex`. Empty fields → defaults from `settings` and the page title.
 
 ## Redirects
-A `redirect` document (`from`, `to`, `permanent`): the client adds 301s without the developer. At build time we generate `public/_redirects` for Cloudflare Pages (same format; keep the `/admin/*` rewrite for Studio).
+A `redirect` document (`from`, `to`, `permanent`): the client adds 301s without the developer. At build time we generate `public/_redirects` (the Cloudflare format, served by Workers static assets; keep the `/admin` redirect to the hosted Studio).
 
 ## Lists and pagination
 - Pagination via Astro `paginate()`, looks like: `← 1 … 10 11 12 … 24 →`.

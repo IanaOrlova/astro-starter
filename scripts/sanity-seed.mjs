@@ -25,7 +25,14 @@ if (!token) {
 }
 
 const force = process.argv.includes('--force');
-const client = createClient({ projectId, dataset, apiVersion, token, useCdn: false });
+// SANITY_DATASET=staging npm run sanity:seed — seeds the test dataset instead of the live one
+const client = createClient({
+  projectId,
+  dataset: process.env.SANITY_DATASET || dataset,
+  apiVersion,
+  token,
+  useCdn: false,
+});
 let keyIndex = 0;
 const key = () => `k${(++keyIndex).toString(36)}`;
 const exists = async (id) => Boolean(await client.getDocument(id));

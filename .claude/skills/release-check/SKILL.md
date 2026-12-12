@@ -22,10 +22,10 @@ Don't fix anything along the way: first collect the full report, then agree with
 | Console | Playwright opens every page: no error, warning or log in the console |
 | Lighthouse | `npx lighthouse <url> --preset=desktop` and mobile for the home page and 1–2 typical pages: Performance, Accessibility, Best Practices, SEO |
 | Unused | classes from `global.css` missing in `dist/**/*.html`; components and scripts imported nowhere |
-| SEO files | `sitemap-index.xml` exists and lists all pages; `robots.txt` lists the sitemap (and disallows `/admin` with Sanity); `noindex` on previews |
+| SEO files | `sitemap-index.xml` exists and lists all pages; `robots.txt` lists the sitemap; with Sanity `/admin` redirects to the hosted Studio; the test site (`<slug>-staging`) is `noindex` |
 | Meta | every page has a unique `<title>` and `description`, `og:image`, `lang`, favicon |
 | Languages | code comments in English; Studio labels (with Sanity) and site content in the project's language |
-| Template leftovers | no placeholders from the template: `design/figma-variables.json` and the tokens come from this project's design (not the template's), the fonts are the design's, `logo.svg` and `public/` icons are the project's, `SITE` in `src/site.config.ts` is filled, the example section `Intro` is gone |
+| Template leftovers | no placeholders from the template: `design/figma-variables.json` and the tokens come from this project's design (not the template's), the fonts are the design's, `logo.svg` and `public/` icons are the project's, `SITE` in `site.config.mjs` is filled and `WORKERS_SUBDOMAIN` is not `example`, the example section `Intro` is gone |
 
 ## 3. Screenshots
 Playwright, full page, widths **2560 / 1920 / 1536 / 1440 / 1366 / 1024 / 834 / 390** → `.cache/release-screens/<page>/<width>.png`.
@@ -52,9 +52,9 @@ Review them yourself: horizontal scroll, overflowing elements, overlaps, clipped
 <!-- sanity:end -->
 
 ## 4a. Launch on the client's domain
-Done once, when the site moves from `*.pages.dev` to the client's domain. **A test site that stays on `*.pages.dev` skips this section:** write «пропущено — тестовий сайт» in the report.
+Done once, when the site moves from `*.workers.dev` to the client's domain. **A test site that stays on `*.workers.dev` skips this section:** write «пропущено — тестовий сайт» in the report.
 - [ ] **Resend domain verified:** Resend → Domains → Add domain (the client's domain) → the DNS records are added where the domain is managed → status Verified. Without it Resend sends only to the Resend account email and other addresses get nothing.
-- [ ] `LEAD_EMAIL_FROM` in Cloudflare = an address on that domain, e.g. `Company <site@company.com>`.
+- [ ] `LEAD_EMAIL_FROM` in Cloudflare = an address on that domain, e.g. `Company <site@company.com>`, type **Secret**: a deploy from GitHub overwrites plain-text dashboard variables, secrets stay.
 - [ ] Whose Resend account: if the client's, `RESEND_API_KEY` in Cloudflare is replaced with their key.
 <!-- sanity:start -->
 - [ ] Sanity → «Налаштування сайту → Заявки»: the client's addresses are filled in; a test lead reaches them, and the hidden copy reaches `LEAD_EMAIL_TO`.
@@ -62,11 +62,13 @@ Done once, when the site moves from `*.pages.dev` to the client's domain. **A te
 <!-- static:start -->
 - [ ] `LEAD_EMAIL_TO` in Cloudflare = the client's address(es); a test lead reaches them.
 <!-- static:end -->
-- [ ] Cloudflare → the project → Custom domains: the domain is attached; `SITE.url` in `src/site.config.ts` and the `Sitemap:` line in `public/robots.txt` use it.
+- [ ] Cloudflare → the Worker → Settings → Domains & Routes → Add → Custom domain: the domain is attached; `PRODUCTION_URL` in `site.config.mjs` uses it (canonical, sitemap and robots.txt follow).
 <!-- sanity:start -->
-- [ ] Sanity → API → CORS origins: the new domain with Allow credentials (Studio at `/admin`).
+- [ ] Studio: `<slug>.sanity.studio` opens and the client is invited to the Sanity project (sanity.io/manage → Members). No CORS entry for the site domain is needed: the site reads Sanity only at build time.
 <!-- sanity:end -->
-- [ ] `SITE.noindex` in `src/site.config.ts` is `false`: the site is open to search engines.
+- [ ] Rate limit on the form: already in the Worker (`LEAD_LIMITER`, 5 per minute per IP). Optional extra on the domain: Cloudflare → the domain → Security → WAF → Rate limiting rules → «URI Path equals `/api/lead` and Request Method equals `POST`» → Block.
+- [ ] **No duplicate on `*.workers.dev`:** `"workers_dev": false` in `wrangler.jsonc` (top level, the live Worker only: then it is reachable only on the domain). Canonical already points to the domain.
+- [ ] `PRODUCTION_NOINDEX` in `site.config.mjs` is `false`: the site is open to search engines.
 
 ## 5. Report
 Write the report in Russian (the language used with the user):

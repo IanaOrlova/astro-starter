@@ -18,7 +18,17 @@ if (!existsSync(path.join(root, 'package.json')) || !existsSync(astroBin)) proce
 const stampFile = path.join(root, '.claude/.build-gate-stamp');
 const lastOk = existsSync(stampFile) ? statSync(stampFile).mtimeMs : 0;
 
-const WATCH = ['src', 'sanity', 'public', 'astro.config.mjs', 'astro.config.ts', 'sanity.config.ts', 'package.json', 'tsconfig.json'];
+const WATCH = [
+  'src',
+  'sanity',
+  'public',
+  'astro.config.mjs',
+  'astro.config.ts',
+  'site.config.mjs',
+  'worker',
+  'package.json',
+  'tsconfig.json',
+];
 if (newestMtime(WATCH.map((p) => path.join(root, p))) <= lastOk) process.exit(0);
 
 // 1. astro check (types and templates) — if @astrojs/check is installed

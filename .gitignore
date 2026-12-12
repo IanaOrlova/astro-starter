@@ -9,6 +9,7 @@ dist/
 !.env.example
 
 # Cache and temporary files
+.sanity/
 .cache/
 .claude/.build-gate-stamp
 .claude/settings.local.json
@@ -22,6 +23,6 @@ Thumbs.db
 design/assets/**/*.png
 design/frames/
 
-# Cloudflare local secrets (wrangler pages dev)
+# Cloudflare local secrets (wrangler dev)
 .dev.vars
 .wrangler/

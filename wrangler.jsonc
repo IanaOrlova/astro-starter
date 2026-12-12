@@ -1,0 +1,33 @@
+// The site as a Cloudflare Worker (https://developers.cloudflare.com/workers/static-assets/).
+// Deployed by GitHub Actions (.github/workflows/deploy.yml), not by the dashboard: change settings here.
+// Secrets (RESEND_API_KEY, LEAD_EMAIL_TO, optional LEAD_EMAIL_FROM — see .dev.vars.example) live only in
+// Cloudflare → the Worker → Settings → Variables and Secrets (type Secret), never in this file.
+// The names are set by npm run setup (the same as WORKER in site.config.mjs).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "project",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    // astro build output; _headers and _redirects in it work as on Pages
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    // Only the form endpoint runs code; every other request is a static file
+    "run_worker_first": ["/api/*"]
+  },
+  // Per-IP limit for the lead form, shared across Cloudflare locations (worker/lead.ts → LEAD_LIMITER).
+  // namespace_id: any number unique within the Cloudflare account (npm run setup picks random ones,
+  // so sites in one account don't share a counter).
+  "ratelimits": [{ "name": "LEAD_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  // Logs of the form endpoint (dropped / marked submissions, sending errors) in the dashboard
+  "observability": { "enabled": true },
+  // Test site for branch dev: `wrangler deploy --env staging` → Worker "<name>-staging" (its own secrets in the dashboard).
+  // Bindings and vars are not inherited from the top level, so the rate limiter is repeated here.
+  "env": {
+    "staging": {
+      "name": "project-staging",
+      "vars": { "SITE_ENV": "staging" },
+      "ratelimits": [{ "name": "LEAD_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }]
+    }
+  }
+}

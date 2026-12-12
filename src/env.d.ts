@@ -1,7 +1,4 @@
 /// <reference types="astro/client" />
-// sanity:start
-/// <reference types="@sanity/astro/module" />
-// sanity:end
 
 declare namespace App {
   interface Locals {

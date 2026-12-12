@@ -2,16 +2,18 @@
 <!-- sanity:start -->
 # Project: Astro + Sanity website
 
-Stack: **Astro** (static build, SSG) + **Sanity** (CMS, Studio embedded at `/admin`) + **Cloudflare Pages** (hosting from GitHub, the form endpoint as a Pages Function, email via Resend). Design comes from **Figma** via Figma MCP.
+Stack: **Astro** (static build, SSG) + **Sanity** (CMS; the Studio is a separate app in `studio/`, hosted by Sanity at `<slug>.sanity.studio`, the site's `/admin` redirects there) + **Cloudflare Workers** (static assets + the form endpoint in `worker/`, email via Resend; `wrangler.jsonc`), deployed by **GitHub Actions** (`.github/workflows/deploy.yml`: a push to `main` / `dev`, the "Run workflow" button or a publish in Sanity → check + build + deploy; other branches only check).
+**Two environments:** `main` → the live site (Worker `<slug>`, dataset `production`); `dev` → the test site (Worker `<slug>-staging`, dataset `staging`, always noindex). Work in progress goes to `dev`, `main` gets only what the user confirmed. The environment is chosen by `SITE_ENV` (`site.config.mjs`). Design comes from **Figma** via Figma MCP.
 <!-- sanity:end -->
 <!-- static:start -->
 # Project: Astro website (no CMS)
 
-Stack: **Astro** (static build, SSG) + **Cloudflare Pages** (hosting from GitHub, the form endpoint as a Pages Function, email via Resend). Design comes from **Figma** via Figma MCP.
+Stack: **Astro** (static build, SSG) + **Cloudflare Workers** (static assets + the form endpoint in `worker/`, email via Resend; `wrangler.jsonc`), deployed by **GitHub Actions** (`.github/workflows/deploy.yml`: a push to `main` / `dev` or the "Run workflow" button → check + build + deploy; other branches only check).
+**Two environments:** `main` → the live site (Worker `<slug>`); `dev` → the test site (Worker `<slug>-staging`, always noindex). Work in progress goes to `dev`, `main` gets only what the user confirmed. The environment is chosen by `SITE_ENV` (`site.config.mjs`). Design comes from **Figma** via Figma MCP.
 **No CMS:** the content lives in `src/data/*.ts` and only the developer edits it. This was decided at project start and doesn't change.
 <!-- static:end -->
 Custom CSS, **no Tailwind**: the fluid system and class methodology are ported from Webflow.
-Project settings (name, address, language, `noindex` until launch): `src/site.config.ts`.
+Project settings (name, language, address per environment, `noindex` until launch): `site.config.mjs`.
 
 ## Languages
 - **Project files are in English:** rules, skills, `CLAUDE.md`, hooks, code comments, config and script comments, git commit messages.
@@ -45,7 +47,7 @@ Project settings (name, address, language, `noindex` until launch): `src/site.co
 4. Hooks format and check files on their own, and at the end of the turn run `astro check` and the build. Fix hook errors right away, don't work around them.
 5. Self-check: Playwright screenshots at 1536 / 768 / 390, compare with the frame, fix differences.
 6. Send the user a short list of what to check by hand. Wait for confirmation.
-7. Git commit only after confirmation: a short message **in English** describing what was done.
+7. Git commit only after confirmation: a short message **in English** describing what was done. Unfinished or "show first" work goes to branch `dev` (deploys the test site), confirmed work to `main` (deploys the live site).
 8. Before handing over to the client: the `reviewer` subagent, then the `release-check` skill.
 
 ## Key rules (details in `.claude/rules/`)
@@ -64,7 +66,7 @@ Project settings (name, address, language, `noindex` until launch): `src/site.co
 ## Template placeholders (replace at project start)
 - Tokens (`src/styles/tokens/*`, `design/figma-variables.json`) and fonts (`@fontsource/*` in `BaseLayout.astro`, `package.json`): from the template until the `figma-tokens` skill runs on the project's design.
 - `src/assets/svg/logo.svg`, `public/favicon.*`, `public/apple-touch-icon.png`, `public/icon-*.png`: placeholders until the design's logo and icons are exported.
-- `SITE.themeColor` in `src/site.config.ts`: the page background color of the design.
+- `SITE.themeColor` in `site.config.mjs`: the page background color of the design.
 - Texts in `src/data/*.ts` are Ukrainian placeholders: rewrite them in the project's language, including `fallbackTexts` in `src/data/settings.ts` (field errors, the sending text and the popup name used when a text is left empty).
 - Header, Footer, the 404 page and the request popup: working starting points, restyled per the design.
 
@@ -92,7 +94,8 @@ Project settings (name, address, language, `noindex` until launch): `src/site.co
 
 ## Commands
 <!-- sanity:start -->
-- `npm run dev`: dev server (site + Studio at `/admin`).
+- `npm run dev`: dev server (site only).
+- `cd studio && npm run dev`: the Studio locally (http://localhost:3333). `cd studio && npm run deploy`: publish the Studio (only after schema changes; needs `npx sanity login` once).
 <!-- sanity:end -->
 <!-- static:start -->
 - `npm run dev`: dev server.
@@ -100,7 +103,7 @@ Project settings (name, address, language, `noindex` until launch): `src/site.co
 - `npm run build`: build. `npx astro check`: type and template check.
 - `npm run tokens`: tokens from `design/figma-variables.json`.
 <!-- sanity:start -->
-- `npm run sanity:seed`: upload the design content from `src/data` to Sanity (token in `.env`).
+- `npm run sanity:seed`: upload the design content from `src/data` to Sanity (token in `.env`; `SANITY_DATASET=staging` for the test dataset).
 <!-- sanity:end -->
 - `npm run screenshots`: Playwright screenshots 1536 / 768 / 390 → `.cache/screenshots/`.
-- `npm run preview:cf`: build + `wrangler pages dev` — a local check of the form endpoint.
+- `npm run preview:cf`: build + `wrangler dev` — a local check of the form endpoint (secrets from `.dev.vars`).

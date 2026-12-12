@@ -1,16 +1,12 @@
-# Cloudflare Pages headers (https://developers.cloudflare.com/pages/configuration/headers/)
+# Cloudflare headers (https://developers.cloudflare.com/workers/static-assets/headers/)
 
-# Preview and branch deploys (<hash-or-branch>.<project>.pages.dev) are not indexed — only production is
-https://:version.:project.pages.dev/*
-  X-Robots-Tag: noindex, nofollow
-
-# sanity:start
-# Sanity Studio is never indexed
-/admin
-  X-Robots-Tag: noindex, nofollow
-/admin/*
-  X-Robots-Tag: noindex, nofollow
-# sanity:end
+# Security headers for every page
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000
 
 # Hashed build assets never change: cache for a year
 /_astro/*

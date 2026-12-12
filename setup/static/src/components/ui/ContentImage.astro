@@ -5,7 +5,7 @@
 // Empty alt → "{Page title} - N" (N — image number on the page).
 import StaticImage from './StaticImage.astro';
 import type { DesignImage } from '../../data/images';
-import { SITE } from '../../site.config';
+import { SITE } from '../../../site.config.mjs';
 
 interface Props extends Omit<astroHTML.JSX.ImgHTMLAttributes, 'src' | 'alt' | 'srcset' | 'width' | 'height'> {
   image?: DesignImage;

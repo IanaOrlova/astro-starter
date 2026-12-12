@@ -10,7 +10,7 @@ Read `.claude/rules/sanity.md` first.
 ## Steps
 1. **List the fields from the design:** every text, image, button, repeating element. Only what the client will certainly never change stays hardcoded in the component (agree in the plan).
 2. **Required fields:** text is never required (`rules/sanity.md`); for images agree in the plan where a photo is required.
-3. **Write the schema** in `sanity/schemaTypes/sections/<name>.ts` (section), `documents/` or `objects/`. Code comments in English; Studio labels (`title`, `description`, validation messages, groups, previews) in the project's language (FJELL: Ukrainian):
+3. **Write the schema** in `studio/schemaTypes/sections/<name>.ts` (section), `documents/` or `objects/`. Code comments in English; Studio labels (`title`, `description`, validation messages, groups, previews) in the project's language (FJELL: Ukrainian):
    ```ts
    import { defineType, defineField } from 'sanity';
    import { imageField } from '../helpers';
@@ -53,7 +53,7 @@ Read `.claude/rules/sanity.md` first.
      preview: { select: { title: 'title', media: 'image' }, prepare: ({ title, media }) => ({ title: title || 'Про нас', subtitle: 'Секція', media }) },
    });
    ```
-4. **Register** the type in `sanity/schemaTypes/index.ts` and, if it's a section, add it to the page's sections.
+4. **Register** the type in `studio/schemaTypes/index.ts` and, if it's a section, add it to the page's sections.
 5. **Query** in `src/lib/sanity/queries.ts` — only the needed fields; images with `asset->{ _id, url, metadata { dimensions, lqip } }`, `hotspot`, `crop`.
 6. **Types** of the component props match the query projection. Handle optional fields: the section doesn't break if the client leaves something empty (design content in `src/data/*.ts`, types in `src/lib/types.ts`).
 7. **Fill in:** upload the design texts and images to Sanity (`npm run sanity:seed` — add the section to `SECTIONS` in `scripts/sanity-seed.mjs`), so the client sees filled fields.
@@ -61,7 +61,7 @@ Read `.claude/rules/sanity.md` first.
 ## Checklist
 - [ ] Every field has a `title` and `description` in language clear to the client, with length and size hints.
 - [ ] Required fields have `validation`; length limits where it matters for the layout.
-- [ ] Images with `hotspot: true`, an `alt` field, a heavy-file warning (`imageField` from `sanity/schemaTypes/helpers.ts`).
+- [ ] Images with `hotspot: true`, an `alt` field, a heavy-file warning (`imageField` from `studio/schemaTypes/helpers.ts`).
 - [ ] Fields are grouped; arrays and documents have a `preview`.
 - [ ] Variants — `options.list` + `layout: 'radio'` with human labels.
 - [ ] Links — a `link` object (internal page or external url), not a bare string.

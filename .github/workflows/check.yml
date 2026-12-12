@@ -1,0 +1,20 @@
+# Check for every branch except main and dev (they deploy) and for pull requests: astro check + build, nothing is deployed.
+name: Check
+
+on:
+  push:
+    branches-ignore: [main, dev]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build

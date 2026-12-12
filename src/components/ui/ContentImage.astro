@@ -8,7 +8,7 @@ import StaticImage from './StaticImage.astro';
 import type { DesignImage } from '../../data/images';
 import type { SanityImageData } from '../../lib/sanity/types';
 import { imagePosition, imageSize, imageSrcset, imageUrl } from '../../lib/sanity/image';
-import { SITE } from '../../site.config';
+import { SITE } from '../../../site.config.mjs';
 
 interface Props extends Omit<astroHTML.JSX.ImgHTMLAttributes, 'src' | 'alt' | 'srcset' | 'width' | 'height'> {
   image?: SanityImageData;

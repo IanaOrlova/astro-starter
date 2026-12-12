@@ -14,7 +14,7 @@ import Footer from '../components/blocks/Footer.astro';
 import RequestModal from '../components/blocks/RequestModal.astro';
 import { getSettings, getShareImage } from '../lib/content';
 import type { SeoData } from '../lib/types';
-import { SITE } from '../site.config';
+import { SITE, SITE_NOINDEX } from '../../site.config.mjs';
 
 interface Props {
   /** Page title — for <title> and default image alt */
@@ -32,8 +32,8 @@ Astro.locals.imageIndex = 0;
 
 const metaTitle = seo.metaTitle || (settings.siteTitle ? `${title} — ${settings.siteTitle}` : title);
 const description = seo.metaDescription || settings.metaDescription || '';
-// Test stage: SITE.noindex hides the whole site from search results (links are still followed)
-const noindex = SITE.noindex || seo.noindex;
+// Test stage (and always on staging): SITE_NOINDEX hides the whole site from search results (links are still followed)
+const noindex = SITE_NOINDEX || seo.noindex;
 
 const siteName = settings.siteTitle || title;
 // Share image (1200×630): the page's own → the site default

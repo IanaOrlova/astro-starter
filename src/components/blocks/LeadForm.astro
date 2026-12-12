@@ -1,6 +1,6 @@
 ---
 // Lead form: name, phone, email, comment, format, button + "success" / "submit error" states.
-// Validation — src/scripts/forms.js, submit — src/scripts/form-submit.js → functions/api/lead.ts (email via Resend).
+// Validation — src/scripts/forms.js, submit — src/scripts/form-submit.js → worker/lead.ts (email via Resend).
 // Width and position are set by the section with a class on the root.
 import Button from '../ui/Button.astro';
 import Input from '../ui/Input.astro';
@@ -9,7 +9,7 @@ import type { LeadFormData } from '../../lib/types';
 import { fallbackTexts } from '../../lib/content';
 
 interface Props extends astroHTML.JSX.HTMLAttributes {
-  /** Form name: goes to the email subject (functions/api/lead.ts) and shows where the submission came from */
+  /** Form name: goes to the email subject (worker/lead.ts) and shows where the submission came from */
   formName: string;
   /** Texts from the site settings (leadForm) */
   data?: LeadFormData;
@@ -49,7 +49,7 @@ const id = (field: string) => `${formName}-${field}`;
     novalidate
   >
     <input type="hidden" name="form-name" value={formName} />
-    {/* Honeypot (functions/api/lead.ts): hidden from people and screen readers; bots fill it in.
+    {/* Honeypot (worker/lead.ts): hidden from people and screen readers; bots fill it in.
         A meaningless name and the "ignore" marks of password managers, so browser autofill leaves it empty
         (a field named "website" got autofilled and real submissions were dropped). */}
     <div class="lead-form_trap" aria-hidden="true">

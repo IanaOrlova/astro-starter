@@ -2,7 +2,7 @@
 // H1 with the site name, a one-line summary, then links. Built at build time from the site settings.
 import type { APIRoute } from 'astro';
 import { getSettings } from '../lib/content';
-import { SITE } from '../site.config';
+import { SITE } from '../../site.config.mjs';
 
 export const GET: APIRoute = async ({ site }) => {
   const settings = await getSettings();

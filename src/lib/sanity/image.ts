@@ -1,6 +1,6 @@
 // Image URLs via the Sanity CDN (format, width, crop and hotspot)
 import { createImageUrlBuilder } from '@sanity/image-url';
-import { sanityClient } from 'sanity:client';
+import { sanityClient } from './client';
 import type { SanityImageData } from './types';
 
 const builder = createImageUrlBuilder(sanityClient);
