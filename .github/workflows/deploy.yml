@@ -62,6 +62,13 @@ jobs:
       - run: npm run build
         env:
           SITE_ENV: ${{ env.STAGING == 'true' && 'staging' || 'production' }}
+      # New tables / columns of the lead database (migrations/) before the code that uses them; already applied
+      # migrations are skipped, so this is a no-op on most deploys. The token needs Account · D1 · Edit.
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: ${{ env.STAGING == 'true' && 'd1 migrations apply LEADS --remote --env staging' || 'd1 migrations apply LEADS --remote' }}
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

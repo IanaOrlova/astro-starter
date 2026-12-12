@@ -71,6 +71,15 @@ Done once, when the site moves from `*.workers.dev` to the client's domain. **A 
 - [ ] **No duplicate on `*.workers.dev`:** `"workers_dev": false` in `wrangler.jsonc` (top level, the live Worker only: then it is reachable only on the domain). Canonical already points to the domain.
 - [ ] `PRODUCTION_NOINDEX` in `site.config.mjs` is `false`: the site is open to search engines.
 
+## 4b. Handover: who keeps watching the site
+Decide with the user whether they support the site after handover, and write the answer in the report.
+- [ ] **Supported:** everything stays. `leads-check.yml` emails the developer (GitHub, a failed run) when a lead wasn't emailed; `LEAD_EMAIL_TO` may stay the developer's.
+- [ ] **Not supported:** GitHub → Actions → Leads check → «Disable workflow» (or the repository is transferred to the client, then GitHub emails them); `LEAD_EMAIL_TO` in both Workers = the client's address (type Secret), otherwise every lead keeps coming to the developer as a hidden copy.
+- [ ] The client has their own access: the Cloudflare account (or the Workers moved to it), the Resend account / domain.
+<!-- sanity:start -->
+- [ ] The client is a member of the Sanity project with the Administrator role (the project is on their account).
+<!-- sanity:end -->
+
 ## 5. Report
 Write the report in Russian (the language used with the user):
 ```
@@ -81,5 +90,6 @@ Write the report in Russian (the language used with the user):
 Lighthouse (mobile / desktop): Perf 94/99, A11y 100/100, BP 100/100, SEO 100/100
 Скриншоты: .cache/release-screens/
 Запуск на домене клиента (4a): готово / пропущено — тестовий сайт
+Передача (4b): поддержка — ведём / не ведём (проверка заявок отключена, LEAD_EMAIL_TO клиента)
 После публикации (делает пользователь): добавить sitemap в Google Search Console.
 ```

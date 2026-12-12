@@ -1,5 +1,6 @@
 -- Every lead is saved here before the email goes out (worker/lead.ts), so a failed email never loses it.
--- Export: npm run leads (scripts/leads-export.mjs). Applied by: npx wrangler d1 migrations apply LEADS --remote [--env staging]
+-- Export: npm run leads (scripts/leads-export.mjs). Applied by npm run connect and by deploy.yml before every deploy
+-- (npx wrangler d1 migrations apply LEADS --remote [--env staging]). Never edit an applied file: add 0002_….sql
 CREATE TABLE IF NOT EXISTS leads (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   -- UTC, ISO 8601
