@@ -127,9 +127,13 @@ const files = {};
 {
   const c = col('Figma adaptive');
   const ref = c.vars.find(([n]) => n === 'section size/Width');
-  if (ref && JSON.stringify(ref[2]) !== JSON.stringify([1536, 768, 390])) {
+  // --reference values in fluid.css (desktop, ≤991, ≤479) must match the Figma artboards
+  const fluidRefs = [
+    ...readFileSync(path.join(root, 'src/styles/fluid.css'), 'utf8').matchAll(/--reference:\s*(\d+)/g),
+  ].map((m) => +m[1]);
+  if (ref && JSON.stringify(ref[2]) !== JSON.stringify(fluidRefs)) {
     warnings.push(
-      `section size/Width = ${ref[2].join('/')}, but src/styles/fluid.css has --reference 1536/768/390 — update fluid.css`,
+      `section size/Width = ${ref[2].join('/')}, but src/styles/fluid.css has --reference ${fluidRefs.join('/')} — update fluid.css`,
     );
   }
   const widths = { ...c, vars: c.vars.filter(([n]) => n.startsWith('container width/')) };
@@ -177,12 +181,14 @@ const files = {};
   };
   const CLASS = (name) => {
     const base = cssName(name.replace(/^desktop\//, ''));
-    if (/^h[1-6]$/.test(base)) return 'title-' + base;
+    if (/^h\d+(-|$)/.test(base)) return 'title-' + base;
     if (base === 'button') return 'button_text';
     return base;
   };
   const rules = (src.textStyles || []).map((s) => {
-    const fam = s.bound?.fontFamily === 'font/secondary' ? 'var(--font-secondary)' : 'var(--font-primary)';
+    // font/font → --font-primary, font/<name> → --font-<name> (same naming as primitives.css)
+    const famVar = (s.bound?.fontFamily ?? 'font/font').replace(/^font\//, '');
+    const fam = `var(--${famVar === 'font' ? 'font-primary' : 'font-' + cssName(famVar)})`;
     const sizeVar = s.bound?.fontSize
       ? `var(--${cssName(s.bound.fontSize.replace(/^Semantic\//, ''))})`
       : fluid(s.size);
@@ -193,12 +199,13 @@ const files = {};
       `font-family: ${fam};`,
       `font-size: ${sizeVar};`,
       `font-weight: ${w ?? 400};`,
-      `line-height: ${+(s.lineHeight / 100).toFixed(3)};`,
+      // lineHeight: percent of the font size; null = Figma "Auto" → the font's own line height
+      `line-height: ${s.lineHeight == null ? 'normal' : +(s.lineHeight / 100).toFixed(3)};`,
       `letter-spacing: ${s.letterSpacing ? +(s.letterSpacing / 100).toFixed(3) + 'em' : 'normal'};`,
     ];
     if (s.textCase === 'UPPER') decl.push('text-transform: uppercase;');
     const cls = CLASS(s.name);
-    if (cls === 'button_text') {
+    if (cls === 'button_text' || cls.startsWith('button-')) {
       // Button text: trim the font's vertical spacing so the text is exactly centered
       decl.push('text-box-trim: trim-both;', 'text-box-edge: cap alphabetic;');
     }
