@@ -70,7 +70,7 @@ const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : undefined;
       <ul class="footer_socials" role="list">
         {socials.map(({ href, label, Icon }) => (
           <li>
-            <a href={href} class="footer_social" target="_blank" rel="nofollow noreferrer noopener" aria-label={label}>
+            <a href={href} class="footer_social" target="_blank" rel="me noopener noreferrer" aria-label={label}>
               <Icon aria-hidden="true" />
             </a>
           </li>

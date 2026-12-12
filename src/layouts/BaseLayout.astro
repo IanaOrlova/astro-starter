@@ -1,14 +1,12 @@
 ---
 // Base layout: head (SEO, OG, fonts), fluid script before first paint, header, global styles, Lenis and menu.
 // Fonts: placeholders from the template until the project's fonts are set (figma-tokens → font collection)
-import '@fontsource/geist/400.css';
-import '@fontsource/geist/500.css';
-import '@fontsource/geist/600.css';
+import '../styles/fonts.css';
 import '@fontsource/roboto-mono/400.css';
 import '../styles/global.css';
 import fluidScript from '../scripts/fluid.js?raw';
 // Font of the first-screen heading — preloaded
-import geistMediumCyrillic from '@fontsource/geist/files/geist-cyrillic-500-normal.woff2?url';
+import geistCyrillic from '@fontsource-variable/geist/files/geist-cyrillic-wght-normal.woff2?url';
 import Header from '../components/blocks/Header.astro';
 import Footer from '../components/blocks/Footer.astro';
 import RequestModal from '../components/blocks/RequestModal.astro';
@@ -28,7 +26,6 @@ const { title, seo = {}, headerTheme } = Astro.props;
 const settings = await getSettings();
 
 Astro.locals.pageTitle = title;
-Astro.locals.imageIndex = 0;
 
 const metaTitle = seo.metaTitle || (settings.siteTitle ? `${title} — ${settings.siteTitle}` : title);
 const description = seo.metaDescription || settings.metaDescription || '';
@@ -81,7 +78,11 @@ const jsonLd = {
     </style>
     <!-- Fluid scaling before first paint: do not change the code (src/scripts/fluid.js) -->
     <script is:inline set:html={fluidScript} />
-    <link rel="preload" href={geistMediumCyrillic} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistCyrillic} as="font" type="font/woff2" crossorigin />
+    {/* sanity:start */}
+    {/* Photos come from the Sanity CDN: open the connection before the first <img> is parsed */}
+    <link rel="preconnect" href="https://cdn.sanity.io" />
+    {/* sanity:end */}
     <title>{metaTitle}</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />

@@ -62,6 +62,15 @@ export const leadForm = defineType({
       fieldset: 'fields',
     }),
     defineField({
+      name: 'consentText',
+      title: 'Згода на обробку даних',
+      description:
+        'Дрібний текст під кнопкою, наприклад «Надсилаючи заявку, ви погоджуєтеся на обробку персональних даних». Якщо поле порожнє, текст не показується.',
+      type: 'text',
+      rows: 2,
+      fieldset: 'fields',
+    }),
+    defineField({
       name: 'waitingText',
       title: 'Текст кнопки під час відправки',
       description: 'Показується, поки заявка надсилається, наприклад «Надсилаємо…».',

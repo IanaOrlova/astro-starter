@@ -1,6 +1,6 @@
 # Sanity CMS
 
-The Studio is a **separate app** in `studio/` (its own `package.json`: `sanity`, `react`, `styled-components`), hosted by Sanity at `<slug>.sanity.studio` (`cd studio && npm run deploy`; `studioHost` in `studio/sanity.cli.ts`). The site does not depend on it: it reads content with `@sanity/client` (`src/lib/sanity/client.ts`), and its `/admin` redirects to the hosted Studio. Shared constants (project id, datasets, api version) live in `sanity/env.ts` — no dependencies, imported by the site, the Studio, scripts and the Worker. Why separate: the Studio pulls ~1300 packages and all their `npm audit` findings into the site. The site is static: publish in Sanity → webhook → GitHub `repository_dispatch` (`sanity-publish`) → the Deploy workflow rebuilds and deploys.
+The Studio is a **separate app** in `studio/` (its own `package.json`: `sanity`, `react`, `styled-components`), hosted by Sanity at `<slug>.sanity.studio` (`cd studio && npm run deploy`; `studioHost` in `studio/sanity.cli.ts`). The site does not depend on it: it reads content with `@sanity/client` (`src/lib/sanity/client.ts`), and its `/admin` redirects to the hosted Studio. Shared constants (project id, datasets, api version, private document ids) live in `sanity/env.ts` — no dependencies, imported by the site, the Studio, scripts and the Worker. Why separate: the Studio pulls ~1300 packages and all their `npm audit` findings into the site. The site is static: publish in Sanity → webhook → GitHub `repository_dispatch` (`sanity-publish`) → the Deploy workflow rebuilds and deploys.
 Goal — **the client changes texts and images themselves**, without breaking anything and without asking the developer.
 
 ## Environments
@@ -55,7 +55,7 @@ src/lib/sanity/    # client, GROQ queries, image helpers
 
 ## Images
 - Type `image` with `options: { hotspot: true }` (the client picks the focal point and crop).
-- An `alt` field (string) — **not required**: if empty, the site uses `{Page title} - N`. The field description explains why alt matters.
+- An `alt` field (string) — **not required**: if empty, the site uses the text next to the photo (card or section title, `contextAlt`), else the page title. The field description explains why alt matters.
 - A validation warning (`warning`, not error) for heavy files: over 5 MB or wider than 5000px.
 - Output only via `<ContentImage>` (with the design image as `fallback`); images from project files — via `<StaticImage>` (`rules/seo.md` → Images).
 
@@ -76,6 +76,7 @@ A `redirect` document (`from`, `to`, `permanent`): the client adds 301s without 
 Generated from the page structure. The last item is not clickable, one line with `…` at the end.
 
 ## GROQ
+- **Lists and many pages** (blog, catalog): one query for all documents in `getStaticPaths`, never a query per page — a request per page makes a 1000-page build wait minutes on the network.
 - Queries live in `src/lib/sanity/queries.ts`, select only the needed fields (projection).
 - Images are queried with `asset->{ _id, url, metadata { dimensions, lqip } }`, hotspot and crop.
 - No secrets in code: tokens only in `.env` (`SANITY_API_READ_TOKEN`, `SANITY_API_WRITE_TOKEN`), filled in by the user.

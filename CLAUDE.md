@@ -64,7 +64,7 @@ Project settings (name, language, address per environment, `noindex` until launc
 - **SEO, accessibility, images, fonts** → `rules/seo.md`
 
 ## Template placeholders (replace at project start)
-- Tokens (`src/styles/tokens/*`, `design/figma-variables.json`) and fonts (`@fontsource/*` in `BaseLayout.astro`, `package.json`): from the template until the `figma-tokens` skill runs on the project's design.
+- Tokens (`src/styles/tokens/*`, `design/figma-variables.json`) and fonts (`src/styles/fonts.css`, `@fontsource*` imports in `BaseLayout.astro`, `package.json`): from the template until the `figma-tokens` skill runs on the project's design.
 - `src/assets/svg/logo.svg`, `public/favicon.*`, `public/apple-touch-icon.png`, `public/icon-*.png`: placeholders until the design's logo and icons are exported.
 - `SITE.themeColor` in `site.config.mjs`: the page background color of the design.
 - Texts in `src/data/*.ts` are Ukrainian placeholders: rewrite them in the project's language, including `fallbackTexts` in `src/data/settings.ts` (field errors, the sending text and the popup name used when a text is left empty).

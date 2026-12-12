@@ -37,6 +37,7 @@ export const settings = {
     formatLabel: '',
     formatOptions: [],
     submitText: 'Надіслати заявку',
+    consentText: 'Надсилаючи заявку, ви погоджуєтеся на обробку персональних даних.',
     waitingText: 'Надсилаємо…',
     errorName: 'Введіть ім’я',
     errorPhone: 'Введіть телефон',

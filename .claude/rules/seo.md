@@ -25,6 +25,7 @@ Above `<h1>`, not duplicated on the page, the last item (current page) is not a 
 - Every link has a real `href`.
 - Links are descriptive. No text (icon, image) — `aria-label`. Uninformative text ("Read more") — `aria-label` with context.
 - External links: `target="_blank" rel="nofollow noreferrer noopener"` — the component adds it.
+- **The site owner's own profiles** (socials in the footer, the client's other sites): `rel="me noopener noreferrer"`, **no `nofollow`** — these links confirm the brand to search engines.
 - An action is a `<button>`, navigation is an `<a>`.
 
 ## Images
@@ -40,7 +41,7 @@ Two components:
 - Width up to **2560**, never larger than the original; with Sanity — hotspot and crop respected.
 - `width` and `height` from the image metadata; if a wrapper sets the proportions — `aspect-ratio` on it (against CLS).
 - `loading="lazy"` for everything **except hero and marquees**: those get `loading="eager" fetchpriority="high"`.
-- Alt: from the data (Sanity or `src/data/images.ts`); if empty — the pattern `{Page title} - N` (N — image number on the page).
+- Alt: from the data (Sanity or `src/data/images.ts`); if empty — **the text next to the photo**: the component passes `contextAlt` to `<ContentImage>` (card title in a card, the section title joined from its lines in a section, `joinText` from `src/lib/text.ts`); only a photo with no text around gets the page title. Never empty for content photos (SEO) and never a meaningless `{Page} - N`.
 - **No `title` on images:** the browser shows it as a tooltip next to the cursor on hover (agreed with the user). Alt is enough for SEO and accessibility.
 - `draggable="false"`.
 - Decor: `alt=""` + `aria-hidden="true"`.

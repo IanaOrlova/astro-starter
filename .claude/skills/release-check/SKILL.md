@@ -17,8 +17,8 @@ Don't fix anything along the way: first collect the full report, then agree with
 | HTML validity | `npx html-validate "dist/**/*.html"` |
 | CSS errors | `npx stylelint "dist/**/*.css"` (basic rules) or the W3C CSS validator for key pages |
 | CSS layers | in `dist/index.html` the `@layer tokens, reset, base, vendor, typography, components, utilities` declaration comes first in `<head>`; `!important` only in reduced-motion and autofill |
-| Links | walk `dist/`: every `<a>` has an `href`, internal ones lead to existing pages, anchors to existing `id`s; external ones have `rel="nofollow noreferrer noopener"` |
-| Images | every `<img>` has `alt`, `width`, `height`; `fetchpriority="high"` only in the hero |
+| Links | walk `dist/`: every `<a>` has an `href`, internal ones lead to existing pages, anchors to existing `id`s; external ones have `rel="nofollow noreferrer noopener"`, the owner's own socials `rel="me noopener noreferrer"` (no nofollow) |
+| Images | every `<img>` has `alt` (content photos: meaningful, never empty and never `Page - N`; decor: `alt=""` + `aria-hidden`), `width`, `height`; `fetchpriority="high"` only in the hero |
 | Console | Playwright opens every page: no error, warning or log in the console |
 | Lighthouse | `npx lighthouse <url> --preset=desktop` and mobile for the home page and 1–2 typical pages: Performance, Accessibility, Best Practices, SEO |
 | Unused | classes from `global.css` missing in `dist/**/*.html`; components and scripts imported nowhere |
@@ -53,11 +53,11 @@ Review them yourself: horizontal scroll, overflowing elements, overlaps, clipped
 
 ## 4a. Launch on the client's domain
 Done once, when the site moves from `*.workers.dev` to the client's domain. **A test site that stays on `*.workers.dev` skips this section:** write «пропущено — тестовий сайт» in the report.
-- [ ] **Resend domain verified:** Resend → Domains → Add domain (the client's domain) → the DNS records are added where the domain is managed → status Verified. Without it Resend sends only to the Resend account email and other addresses get nothing.
+- [ ] **Resend domain verified:** Resend → Domains → Add domain (the client's domain) → the DNS records are added where the domain is managed → status Verified. Without it Resend sends only to the Resend account email and other addresses get nothing (with Sanity the lead falls back to `LEAD_EMAIL_TO`).
 - [ ] `LEAD_EMAIL_FROM` in Cloudflare = an address on that domain, e.g. `Company <site@company.com>`, type **Secret**: a deploy from GitHub overwrites plain-text dashboard variables, secrets stay.
 - [ ] Whose Resend account: if the client's, `RESEND_API_KEY` in Cloudflare is replaced with their key.
 <!-- sanity:start -->
-- [ ] Sanity → «Налаштування сайту → Заявки»: the client's addresses are filled in; a test lead reaches them, and the hidden copy reaches `LEAD_EMAIL_TO`.
+- [ ] Sanity → «Заявки»: the client's addresses are filled in; a test lead reaches them, and the hidden copy reaches `LEAD_EMAIL_TO`.
 <!-- sanity:end -->
 <!-- static:start -->
 - [ ] `LEAD_EMAIL_TO` in Cloudflare = the client's address(es); a test lead reaches them.

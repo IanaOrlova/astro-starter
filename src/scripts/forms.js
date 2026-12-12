@@ -130,6 +130,8 @@ export function initializeForm(form) {
 
   submitButton.addEventListener('click', function (e) {
     e.preventDefault();
+    // Already sending: pointer-events: none stops the mouse, but not Enter in a field or the keyboard on the button
+    if (submitButton.getAttribute('aria-disabled') === 'true') return;
     if (validateForm()) {
       setSubmitButtonLoading();
       form.dispatchEvent(

@@ -2,7 +2,7 @@
 // Content image — this variant: Astro + Sanity (the no-Sanity variant lives in setup/static/).
 // Image from Sanity: srcset via the CDN (avif/webp automatically), width/height against CLS,
 // hotspot → object-position, lazy by default, eager + fetchpriority for the first screen.
-// Empty alt → "{Page title} - N" (N — image number on the page).
+// Empty alt → contextAlt (the text next to the photo: card or section title), else the page title.
 // If Sanity has no photo — a fallback is shown (design photo via <StaticImage>: <picture> with avif + webp).
 import StaticImage from './StaticImage.astro';
 import type { DesignImage } from '../../data/images';
@@ -18,17 +18,16 @@ interface Props extends Omit<astroHTML.JSX.ImgHTMLAttributes, 'src' | 'alt' | 's
   sizes: string;
   /** First screen: eager + fetchpriority="high" */
   priority?: boolean;
+  /** Alt when Sanity has none: the text next to the photo (card or section title, joinText from lib/text.ts) */
+  contextAlt?: string;
 }
 
-const { image, fallback, sizes, priority = false, class: className, style, ...rest } = Astro.props;
+const { image, fallback, sizes, priority = false, contextAlt, class: className, style, ...rest } = Astro.props;
 
 const hasImage = Boolean(image?.asset);
-let alt = '';
-if (hasImage || fallback) {
-  Astro.locals.imageIndex = (Astro.locals.imageIndex ?? 0) + 1;
-  const ownAlt = hasImage ? image?.alt?.trim() : fallback?.alt;
-  alt = ownAlt || `${Astro.locals.pageTitle ?? SITE.name} - ${Astro.locals.imageIndex}`;
-}
+// Never empty (the photos carry content) and never a meaningless "Page - 3": the client's alt, else the text next to it
+const ownAlt = hasImage ? image?.alt?.trim() : fallback?.alt;
+const alt = ownAlt || contextAlt?.trim() || Astro.locals.pageTitle || SITE.name;
 const { width, height } = image ? imageSize(image) : { width: undefined, height: undefined };
 const position = image ? imagePosition(image) : undefined;
 const loadingAttrs = {

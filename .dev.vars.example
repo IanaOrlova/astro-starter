@@ -6,12 +6,17 @@
 RESEND_API_KEY=
 # sanity:start
 # Backup recipient (developer / agency). The main recipients are set by the client in Sanity
-# (Налаштування сайту → Заявки); this address gets a hidden copy, or everything when Sanity has none.
+# («Заявки» in the Studio); this address gets a hidden copy, or everything when Sanity has none.
 # sanity:end
 # static:start
 # Recipient of every lead (several — comma-separated).
 # static:end
 # Without a verified domain in Resend — only the email of the Resend account
 LEAD_EMAIL_TO=
+# sanity:start
+# Sanity token with Viewer rights (sanity.io/manage → API → Tokens): reads the private recipients document
+# («Заявки» in the Studio). Without it every submission goes to LEAD_EMAIL_TO
+SANITY_API_READ_TOKEN=
+# sanity:end
 # Sender. Optional: without a verified domain leave empty (onboarding@resend.dev is used)
 LEAD_EMAIL_FROM=

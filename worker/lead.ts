@@ -5,8 +5,9 @@
 //   RESEND_API_KEY  — secret, Resend API key (resend.com → API Keys)
 //   LEAD_EMAIL_TO   — backup recipient: gets every submission when there are no main recipients,
 //                     a hidden copy (bcc) otherwise, and everything if sending to the main recipients fails
-//   Main recipients — src/lib/lead-recipients.ts (with a CMS: the client's addresses from the site settings,
-//                     read on every submission, so they change without a rebuild; without a CMS: none).
+//   Main recipients — src/lib/lead-recipients.ts (with a CMS: the client's addresses from the private «Заявки»
+//                     document in Sanity, read on every submission with SANITY_API_READ_TOKEN — a secret Viewer
+//                     token — so they change without a rebuild; without a CMS: none).
 //                     Without a verified domain Resend delivers only to the Resend account email.
 //   LEAD_EMAIL_FROM — sender; default "Site <onboarding@resend.dev>" (works without a domain)
 // Spam protection: a honeypot field, a minimum fill time and a per-IP rate limit (Workers Rate Limiting binding
@@ -17,8 +18,9 @@
 // The test Worker (branch dev) has SITE_ENV = "staging" (wrangler.jsonc): its emails say so in the subject.
 // Responses: 200 { ok: true } | 400 invalid | 429 too many attempts | 500 sending failed.
 
-// Main recipients: with Sanity — the client's addresses from site settings; without Sanity — none (LEAD_EMAIL_TO gets everything)
+// Main recipients: with Sanity — the client's addresses from «Заявки»; without Sanity — none (LEAD_EMAIL_TO gets everything)
 import { mainRecipients } from '../src/lib/lead-recipients';
+import { EMAIL_RE } from '../src/lib/email';
 
 /** Workers Rate Limiting binding (wrangler.jsonc → ratelimits) */
 interface RateLimiter {
@@ -29,6 +31,8 @@ export interface Env {
   RESEND_API_KEY?: string;
   LEAD_EMAIL_TO?: string;
   LEAD_EMAIL_FROM?: string;
+  /** Sanity Viewer token: reads the private recipients document (Sanity only) */
+  SANITY_API_READ_TOKEN?: string;
   /** "staging" on the test Worker (wrangler.jsonc → env.staging.vars); empty = production */
   SITE_ENV?: string;
   LEAD_LIMITER?: RateLimiter;
@@ -114,8 +118,9 @@ const kyivTime = () =>
 
 const splitEmails = (value = '') =>
   value
-    .split(',')
-    .map((address) => address.trim())
+    .split(/[,;\n]/)
+    // Tolerate quotes and spaces pasted around the address in the dashboard
+    .map((address) => address.trim().replace(/^["'<]+|["'>]+$/g, ''))
     .filter(Boolean);
 
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
@@ -170,7 +175,15 @@ export async function handleLead(request: Request, env: Env): Promise<Response> 
     return json({ ok: false, error: 'invalid' }, 400);
   }
 
-  const backup = splitEmails(env.LEAD_EMAIL_TO);
+  // An invalid backup address (quotes or a line break pasted into the secret) is skipped, not sent to Resend:
+  // Resend rejects the whole email for one bad address, and the lead would be lost
+  const backupRaw = splitEmails(env.LEAD_EMAIL_TO);
+  const backup = backupRaw.filter((address) => EMAIL_RE.test(address));
+  if (backup.length < backupRaw.length) {
+    console.error(
+      'lead: LEAD_EMAIL_TO has an invalid address, skipped (retype the secret by hand: quotes, spaces, invisible or Cyrillic characters)',
+    );
+  }
   if (!env.RESEND_API_KEY) {
     console.error('lead: RESEND_API_KEY is not set');
     return json({ ok: false, error: 'config' }, 500);
@@ -178,7 +191,7 @@ export async function handleLead(request: Request, env: Env): Promise<Response> 
 
   // Main recipients (CMS); the backup address gets a hidden copy (or everything, when Sanity has none)
   const staging = env.SITE_ENV === 'staging';
-  const main = await mainRecipients({ staging });
+  const main = await mainRecipients({ staging, token: env.SANITY_API_READ_TOKEN });
   const to = main.length ? main : backup;
   const bcc = main.length ? backup.filter((address) => !main.includes(address)) : [];
   if (!to.length) {
@@ -193,7 +206,9 @@ export async function handleLead(request: Request, env: Env): Promise<Response> 
 
   const message = {
     from: env.LEAD_EMAIL_FROM || 'Site <onboarding@resend.dev>',
-    reply_to: email,
+    // "Reply" goes to the visitor; an address Resend can't take (e.g. Cyrillic) would reject the whole email,
+    // so it is set only when valid — the address is in the email body anyway
+    ...(EMAIL_RE.test(email) && { reply_to: email }),
     // The time keeps every submission a separate email (Gmail threads emails with the same subject)
     subject: `${staging ? '[ТЕСТОВИЙ САЙТ] ' : ''}${suspicious ? '[можливо спам] ' : ''}Нова заявка: ${field('name')} — ${source}, ${kyivTime()}`,
     text: [

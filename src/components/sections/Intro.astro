@@ -10,6 +10,7 @@
 import Button from '../ui/Button.astro';
 import ContentImage from '../ui/ContentImage.astro';
 import { designImages } from '../../data/images';
+import { joinText } from '../../lib/text';
 import { sectionTheme } from '../../lib/theme';
 import type { IntroData } from '../../lib/types';
 
@@ -52,6 +53,7 @@ const { eyebrow, title, text, button } = data;
         fallback={designImages.intro}
         sizes="(max-width: 991px) 100vw, 50vw"
         priority
+        contextAlt={joinText(title)}
         class="intro_image"
       />
     </div>

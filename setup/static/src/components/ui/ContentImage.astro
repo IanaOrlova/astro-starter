@@ -2,7 +2,7 @@
 // Content image — this variant: Astro only (no CMS). Images are project files (src/data/images.ts),
 // output via <StaticImage>: <picture> with avif + webp, srcset, width/height against CLS.
 // The same props as the Sanity variant, so sections don't change: `image` (if the data sets one) wins over `fallback`.
-// Empty alt → "{Page title} - N" (N — image number on the page).
+// Empty alt → contextAlt (the text next to the photo: card or section title), else the page title.
 import StaticImage from './StaticImage.astro';
 import type { DesignImage } from '../../data/images';
 import { SITE } from '../../../site.config.mjs';
@@ -15,16 +15,15 @@ interface Props extends Omit<astroHTML.JSX.ImgHTMLAttributes, 'src' | 'alt' | 's
   sizes: string;
   /** First screen: eager + fetchpriority="high" */
   priority?: boolean;
+  /** Alt when the image has none: the text next to it (card or section title, joinText from lib/text.ts) */
+  contextAlt?: string;
 }
 
-const { image, fallback, sizes, priority = false, ...rest } = Astro.props;
+const { image, fallback, sizes, priority = false, contextAlt, ...rest } = Astro.props;
 const source = image ?? fallback;
 
-let alt = '';
-if (source) {
-  Astro.locals.imageIndex = (Astro.locals.imageIndex ?? 0) + 1;
-  alt = source.alt?.trim() || `${Astro.locals.pageTitle ?? SITE.name} - ${Astro.locals.imageIndex}`;
-}
+// Never empty (the photos carry content) and never a meaningless "Page - 3": its own alt, else the text next to it
+const alt = source?.alt?.trim() || contextAlt?.trim() || Astro.locals.pageTitle || SITE.name;
 ---
 
 {source && <StaticImage src={source.src} sizes={sizes} alt={alt} priority={priority} {...rest} />}
