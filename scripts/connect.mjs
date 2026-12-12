@@ -174,9 +174,14 @@ ok(`Cloudflare account "${account.name}"`);
 
 const sub = await cf(`/accounts/${accountId}/workers/subdomain`);
 const subdomain = sub.data?.result?.subdomain;
+// Tell a failed request (token permissions) apart from an account that really has no subdomain:
+// Cloudflare answers 10007 "not found" only in the second case
+const subNotSet = sub.data?.errors?.some((e) => e.code === 10007);
+if (!sub.ok && !subNotSet) fail(`Can't read the workers.dev subdomain: ${cfError(sub)}`);
 if (!subdomain) {
   fail(
-    'The account has no workers.dev subdomain yet: Cloudflare → Workers & Pages → set up a subdomain, then run again.',
+    'The account has no workers.dev subdomain yet: open Cloudflare → Compute → Workers & Pages once ' +
+      '(a new account gets its subdomain on the first visit), then run again.',
   );
 }
 ok(`workers.dev subdomain: ${subdomain}`);
