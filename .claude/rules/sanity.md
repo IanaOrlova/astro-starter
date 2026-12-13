@@ -51,7 +51,8 @@ src/lib/sanity/    # client, GROQ queries, image helpers
 - Variants the client switches — `options.list` with clear labels and `layout: 'radio'`.
 - **Section theme** (the modes of the Figma `Color` collection: default / light / dark): `themeField()` from `studio/schemaTypes/helpers.ts`, in a «Налаштування» group if the schema has groups; the component puts `data-theme={sectionTheme(data.theme)}` (`src/lib/theme.ts`) on its `<section>`. Only for sections with a solid background whose colors come from the theme tokens; sections with a full-size photo background (text in `text-always-*`) don't get it. Check every section in all three themes (screenshots) before handing it over.
 - A `preview` on documents and array items, so the client sees what is where.
-- **Fields are not empty from the start:** after creating a schema, upload the current design content to Sanity (`npm run sanity:seed`, texts from `src/data/*.ts`; add the section to `SECTIONS` in the script), so the client edits ready content instead of filling from scratch.
+- **Fields are not empty from the start:** after creating a schema, upload the current design content to Sanity (`npm run sanity:seed`, texts from `src/data/*.ts`; add the section to `SECTIONS` in the script), so the client edits ready content instead of filling from scratch. This includes the `seo` object of every page (`rules/seo.md` → Head).
+- **An emptied field comes as `null`, not `undefined`:** a destructuring default (`const { title = '' } = data`) does not cover it, and `title.split()` then breaks the build. Use `data.title ?? ''`.
 
 ## Images
 - Type `image` with `options: { hotspot: true }` (the client picks the focal point and crop).

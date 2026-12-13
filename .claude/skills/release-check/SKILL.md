@@ -25,7 +25,7 @@ Don't fix anything along the way: first collect the full report, then agree with
 | SEO files | `sitemap-index.xml` exists and lists all pages; `robots.txt` lists the sitemap; with Sanity `/admin` redirects to the hosted Studio; the test site (`<slug>-staging`) is `noindex` |
 | Meta | every page has a unique `<title>` and `description`, `og:image`, `lang`, favicon |
 | Languages | code comments in English; Studio labels (with Sanity) and site content in the project's language |
-| Template leftovers | no placeholders from the template: no `[…]` placeholders left on `/privacy` (company, email, dates, storage period) and the text is agreed with the client; `design/figma-variables.json` and the tokens come from this project's design (not the template's), the fonts are the design's, `logo.svg` and `public/` icons are the project's, `SITE` in `site.config.mjs` is filled and `WORKERS_SUBDOMAIN` is not `example`, the example section `Intro` is gone |
+| Template leftovers | no placeholders from the template: no `[…]` placeholders left on `/privacy` (company, email, dates, storage period) and the text is agreed with the client; `design/figma-variables.json` and the tokens come from this project's design (not the template's), the fonts are the design's, `logo.svg`, `public/` icons and the share image `public/og-default.png` are the project's, `SITE` in `site.config.mjs` is filled and `WORKERS_SUBDOMAIN` is not `example`, the example section `Intro` is gone |
 
 ## 3. Screenshots
 Playwright, full page, widths **2560 / 1920 / 1536 / 1440 / 1366 / 1024 / 834 / 390** → `.cache/release-screens/<page>/<width>.png`.

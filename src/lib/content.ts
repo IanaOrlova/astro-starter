@@ -63,9 +63,10 @@ export interface ShareImage {
   alt?: string;
 }
 
-/** Social share image (og:image, 1200×630): the page's own → the site default */
+/** Social share image (og:image, 1200×630): the page's own → the site default → public/og-default.png
+    (a placeholder until the project's image is made; a relative URL, BaseLayout makes it absolute) */
 export async function getShareImage(seo: SeoData, settings: SettingsData): Promise<ShareImage | undefined> {
   const source = [seo.ogImage, settings.ogImage].find((image) => image?.asset);
-  if (!source) return undefined;
+  if (!source) return { url: '/og-default.png', width: OG_WIDTH, height: OG_HEIGHT };
   return { url: ogImageUrl(source), width: OG_WIDTH, height: OG_HEIGHT, alt: source.alt };
 }

@@ -7,6 +7,8 @@ Fixing it later takes long. Every section is a `<section>` with a heading; navig
 ## Head (BaseLayout)
 - `<html lang="…">` — the language of the Figma content. With more than one locale — `hreflang`.
 - `<title>` and `<meta name="description">` — on every page and every CMS document (`seo` object in the page data, with a fallback to the site settings).
+- **SEO texts are never left empty.** For every new page, ask the user in the plan whether the client provides the meta title and description. If not, we write them ourselves (title up to 60 characters, description 120–160, in the project's language), show them to the user for approval and put them into `src/data` (with Sanity: seeded too, so the client sees filled SEO fields in the Studio).
+- **Share image** (`og:image`, 1200×630): `public/og-default.png` is a template placeholder: replace it with an image in the design's style (with Sanity: also upload it to the settings as the default). A page may get its own.
 - OG: `og:title`, `og:description`, `og:image` (default from `settings`), `twitter:card`.
 - Favicon (svg + ico) and `apple-touch-icon`.
 - JSON-LD (Organization, BreadcrumbList, Article) — **agreed with the client**, data from the site settings.

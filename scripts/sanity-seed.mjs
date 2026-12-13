@@ -47,6 +47,8 @@ const button = (data) => (data ? { _type: 'button', ...data } : undefined);
  * Image fields: layerWidth — the layer width in the design (the image is uploaded at x2, no larger than the original).
  */
 const SECTIONS = {
+  // The page SEO block (not a section, but filled the same way: the Studio never shows it empty)
+  seo: async () => ({ _type: 'seo', ...home.homeSeo }),
   intro: async () => ({
     _type: 'intro',
     ...home.intro,

@@ -20,9 +20,11 @@ interface Props {
   seo?: SeoData;
   /** Header bar theme: "dark" for pages with a dark first screen */
   headerTheme?: 'default' | 'dark';
+  /** Pages that are one full screen with their own way out (404): no footer */
+  hideFooter?: boolean;
 }
 
-const { title, headerTheme } = Astro.props;
+const { title, headerTheme, hideFooter = false } = Astro.props;
 // Sanity returns null for an empty object field, so a destructuring default is not enough.
 const seo: SeoData = Astro.props.seo ?? {};
 const settings = await getSettings();
@@ -39,6 +41,8 @@ const siteName = settings.siteTitle || title;
 // Share image (1200×630): the page's own → the site default
 const shareImage = await getShareImage(seo, settings);
 const ogImageAlt = shareImage?.alt || siteName;
+// og:image must be an absolute address (the static default is a site path)
+const ogImageUrl = shareImage && new URL(shareImage.url, Astro.site).href;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 // Structured data for search engines: the organization and its contacts from Site settings
@@ -99,7 +103,7 @@ const jsonLd = {
     <meta property="og:url" content={canonical} />
     {shareImage && (
       <>
-        <meta property="og:image" content={shareImage.url} />
+        <meta property="og:image" content={ogImageUrl} />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content={String(shareImage.width)} />
         <meta property="og:image:height" content={String(shareImage.height)} />
@@ -109,7 +113,7 @@ const jsonLd = {
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={metaTitle} />
     {description && <meta name="twitter:description" content={description} />}
-    {shareImage && <meta name="twitter:image" content={shareImage.url} />}
+    {shareImage && <meta name="twitter:image" content={ogImageUrl} />}
     {shareImage && <meta name="twitter:image:alt" content={ogImageAlt} />}
 
     {/* Icons from the design (favicon and web clip): public/favicon.*, apple-touch-icon.png, icon-*.png */}
@@ -133,19 +137,21 @@ const jsonLd = {
       <main id="main" class="main-content" tabindex="-1">
         <slot />
       </main>
-      <Footer settings={settings} privacyTitle={privacy.title || 'Політика конфіденційності'} />
+      {!hideFooter && <Footer settings={settings} privacyTitle={privacy.title || 'Політика конфіденційності'} />}
     </div>
     <RequestModal title={settings.requestPopup?.title} text={settings.requestPopup?.text} form={settings.leadForm} />
 
     <script>
-      // Global scripts: smooth scroll, menu, header, forms
+      // Global scripts: smooth scroll, menu, header, forms, line drawing
       import { initLenisMenu, lenis } from '../scripts/lenis-menu.js';
       import { initForms } from '../scripts/forms.js';
       import { initFormSubmit } from '../scripts/form-submit.js';
+      import { initDrawLines } from '../scripts/draw-lines';
 
       initLenisMenu();
       initForms();
       initFormSubmit();
+      initDrawLines();
 
       // Skip link: focus <main> without the browser's own scroll-into-view (<main> is taller than the screen,
       // so a browser may scroll it to the middle), then put the page at the start of <main> ourselves.

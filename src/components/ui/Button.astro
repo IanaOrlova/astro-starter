@@ -1,6 +1,8 @@
 ---
 // Button from Figma: button/primary (filled) and button/secondary (outlined).
 // With href — an <a> link, without href — a <button>. Attributes (data-*, aria-*) are forwarded to the root.
+import { externalLinkAttrs } from '../../lib/links';
+
 interface Props extends astroHTML.JSX.HTMLAttributes {
   text: string;
   variant?: 'primary' | 'secondary';
@@ -11,14 +13,13 @@ interface Props extends astroHTML.JSX.HTMLAttributes {
 
 const { text, variant = 'primary', href, type = 'button', disabled = false, class: className, ...rest } = Astro.props;
 const classes = ['button', `type--${variant}`, className];
-const isExternal = href ? /^https?:\/\//.test(href) : false;
 ---
 
 {href ? (
   <a
     href={href}
     class:list={classes}
-    {...(isExternal ? { target: '_blank', rel: 'nofollow noreferrer noopener' } : {})}
+    {...externalLinkAttrs(href)}
     {...rest}
   >
     <span class="button_text">{text}</span>

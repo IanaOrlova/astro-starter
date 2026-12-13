@@ -272,6 +272,84 @@
     }
   }
 
+  /* --- Line drawing (src/scripts/draw-lines.ts) ---
+     [data-draw] is hidden until it enters the screen, then drawn: SVG strokes from their start one after another,
+     other elements (divider lines) from left to right. Hidden only when scripts run, so without JS the lines
+     simply show. Reduced motion: the global rule shortens the animation, the lines appear at once.
+     Timing per element: --draw-duration, --draw-delay. */
+  @media (scripting: enabled) {
+    [data-draw]:not([data-draw='on']) {
+      visibility: hidden;
+    }
+  }
+
+  /* The dash lives only inside the animation (fill "backwards"): once drawn, the stroke is a plain line again,
+     so a later resize never leaves a gap */
+  [data-draw='on'] :is(path, circle, line, ellipse, polyline) {
+    animation: draw-stroke var(--draw-duration, 1.6s) var(--ease-in-out) backwards;
+    animation-delay: calc(var(--draw-delay, 0s) + var(--draw-index, 0) * 0.25s);
+  }
+
+  [data-draw='on']:not(svg) {
+    animation: draw-rule var(--draw-duration, 1.6s) var(--ease-in-out) var(--draw-delay, 0s) both;
+  }
+
+  @keyframes draw-stroke {
+    from {
+      stroke-dasharray: var(--draw-length, 0);
+      stroke-dashoffset: var(--draw-length, 0);
+    }
+
+    to {
+      stroke-dasharray: var(--draw-length, 0);
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes draw-rule {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+
+    to {
+      clip-path: inset(0);
+    }
+  }
+
+  /* --- Border lines drawn on scroll ---
+     A block with [data-draw-lines] animates --line-progress from 0% to 100% when it enters the screen;
+     the value is inherited, so every line inside follows. A component draws its lines with it:
+       border-image: linear-gradient(var(--line-direction, to right), var(--line-color) var(--line-progress), transparent 0) 1;
+       (a background line: background-size: 1px var(--line-progress))
+     --line-direction: to right (horizontal), to bottom (vertical), to bottom right (a cell with both).
+     Without JS the value stays 100%: the lines simply show. Reduced motion: drawn at once (global rule).
+     Timing per block: --draw-duration, --draw-delay. */
+  @property --line-progress {
+    syntax: '<percentage>';
+    inherits: true;
+    initial-value: 100%;
+  }
+
+  @media (scripting: enabled) {
+    [data-draw-lines]:not([data-draw-lines='on']) {
+      --line-progress: 0%;
+    }
+  }
+
+  [data-draw-lines='on'] {
+    animation: draw-lines var(--draw-duration, 1.6s) var(--ease-in-out) var(--draw-delay, 0s) both;
+  }
+
+  @keyframes draw-lines {
+    from {
+      --line-progress: 0%;
+    }
+
+    to {
+      --line-progress: 100%;
+    }
+  }
+
   /* --- Accessibility --- */
   .sr-only {
     position: absolute;

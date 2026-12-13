@@ -86,6 +86,8 @@ Only `<dialog>` (`showModal()` / `close()`), closes on Esc, backdrop click and t
 ## Sliders
 SwiperJS from npm. Arrows get a disabled state on the first and last slide. Swiper CSS goes into the `vendor` layer (`rules/css.md` → "Layers").
 - Looped sliders (agreed in the plan) have no disabled arrows.
+- Swiper's `A11y` module: keyboard focus on a slide outside the visible area scrolls it into view. When the slides are `<li>` of a list, set `a11y: { slideRole: 'listitem' }` (the default role `group` breaks the list).
+- `spaceBetween` takes px: for a fluid gap read it from CSS (e.g. a `column-gap` token on the container) and re-read it on `beforeResize`.
 - **A transition the library can't do out of the box** (e.g. a slide growing from the center): write it ourselves in vanilla JS + CSS, **but only after asking the user** in the plan. Don't bend a library's effects to fake it.
 
 ## Third-party scripts (GA, GTM, pixels, chats)
