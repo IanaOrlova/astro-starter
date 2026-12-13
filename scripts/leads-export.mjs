@@ -22,6 +22,13 @@ if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
   process.exit(1);
 }
 
+// The daily check in GitHub Actions of a repository that isn't connected yet (the template itself, a new
+// project before npm run connect) has no Cloudflare secrets and no database: nothing to check, not a failure.
+if (check && process.env.GITHUB_ACTIONS && !process.env.CLOUDFLARE_API_TOKEN) {
+  console.log('No CLOUDFLARE_API_TOKEN secret: the project is not connected yet (npm run connect), nothing to check.');
+  process.exit(0);
+}
+
 const COLUMNS = [
   ['id', '№'],
   ['created_at', 'Дата (UTC)'],
