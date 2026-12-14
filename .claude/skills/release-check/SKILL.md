@@ -21,6 +21,7 @@ Don't fix anything along the way: first collect the full report, then agree with
 | Images | every `<img>` has `alt` (content photos: meaningful, never empty and never `Page - N`; decor: `alt=""` + `aria-hidden`), `width`, `height`; `fetchpriority="high"` only in the hero |
 | Console | Playwright opens every page: no error, warning or log in the console |
 | Lighthouse | `npx lighthouse <url> --preset=desktop` and mobile for the home page and 1–2 typical pages: Performance, Accessibility, Best Practices, SEO |
+| Scroll smoothness | Playwright with CPU throttling ×4 scrolls the home page and typical pages: no stretch of dropped frames (rAF > 50 ms); no SVG with a big blur in `dist/` (the build-gate hook checks it, `rules/css.md` → "Big blurred decor") |
 | Unused | classes from `global.css` missing in `dist/**/*.html`; components and scripts imported nowhere |
 | SEO files | `sitemap-index.xml` exists and lists all pages; `robots.txt` lists the sitemap; with Sanity `/admin` redirects to the hosted Studio; the test site (`<slug>-staging`) is `noindex` |
 | Meta | every page has a unique `<title>` and `description`, `og:image`, `lang`, favicon |

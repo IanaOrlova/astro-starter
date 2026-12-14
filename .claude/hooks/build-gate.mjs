@@ -1,7 +1,7 @@
 // Stop: before Claude ends the turn, check the project — astro check and the build.
 // Runs only if sources changed since the last successful check.
 // On error it returns it to Claude (exit 2), who must fix it instead of finishing.
-import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { readInput, projectRoot, fail } from './lib.mjs';
@@ -37,6 +37,8 @@ if (existsSync(path.join(root, 'node_modules/@astrojs/check'))) {
 }
 // 2. Build
 run(['build'], 'astro build');
+// 3. Heavy SVG blurs in the built site (rules/css.md → "Big blurred decor")
+checkSvgBlurs(path.join(root, 'dist'));
 
 writeFileSync(stampFile, new Date().toISOString());
 process.exit(0);
@@ -58,6 +60,38 @@ function run(args, label) {
     .join('\n');
   const reason = res.error ? `\n(${res.error.message})` : '';
   fail(`build-gate: "${label}" failed — fix it before finishing:${reason}\n${out}`);
+}
+
+// A big Gaussian blur in an SVG (Figma glows, soft gradients) is re-rendered by the browser while the page
+// scrolls: on unixstudio two blurred band backgrounds dropped frames across half the page. Such decor ships as a
+// bitmap (avif / webp). Small blurs (icon shadows) are fine, hence the threshold.
+function checkSvgBlurs(dist) {
+  const MAX_STD_DEVIATION = 10;
+  const found = [];
+  const walk = (dir) => {
+    if (!existsSync(dir)) return;
+    for (const name of readdirSync(dir)) {
+      const file = path.join(dir, name);
+      if (statSync(file).isDirectory()) walk(file);
+      else if (/\.(svg|html)$/.test(name)) {
+        const text = readFileSync(file, 'utf8');
+        for (const match of text.matchAll(/<feGaussianBlur[^>]*stdDeviation="([\d.]+)/g)) {
+          if (Number(match[1]) > MAX_STD_DEVIATION) {
+            found.push(`${path.relative(dist, file)} (stdDeviation ${match[1]})`);
+            break;
+          }
+        }
+      }
+    }
+  };
+  walk(dist);
+  if (found.length) {
+    fail(
+      `build-gate: SVG with a big blur in the built site — scrolling over it stutters. Export it as a bitmap ` +
+        `(avif / webp via getImage, rasterized once in Chrome), see rules/css.md → "Big blurred decor":\n` +
+        found.map((f) => `  ${f}`).join('\n'),
+    );
+  }
 }
 
 function newestMtime(paths) {
