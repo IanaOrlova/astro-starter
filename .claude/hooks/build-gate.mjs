@@ -11,9 +11,14 @@ const input = readInput();
 if (input.stop_hook_active) process.exit(0);
 
 const root = projectRoot(input);
-const astroBin = path.join(root, 'node_modules/astro/astro.js');
+const astroPkg = path.join(root, 'node_modules/astro/package.json');
 // The project doesn't exist yet (stages 1–3) — nothing to check.
-if (!existsSync(path.join(root, 'package.json')) || !existsSync(astroBin)) process.exit(0);
+if (!existsSync(path.join(root, 'package.json')) || !existsSync(astroPkg)) process.exit(0);
+// The CLI file is taken from Astro's package.json: it moved once (astro.js → bin/astro.mjs in Astro 7), and a
+// hard-coded path made this check skip itself silently.
+const { bin } = JSON.parse(readFileSync(astroPkg, 'utf8'));
+const astroBin = path.join(path.dirname(astroPkg), typeof bin === 'string' ? bin : bin.astro);
+if (!existsSync(astroBin)) fail('build-gate: Astro CLI not found at ' + astroBin + ' — fix the path in this hook.');
 
 const stampFile = path.join(root, '.claude/.build-gate-stamp');
 const lastOk = existsSync(stampFile) ? statSync(stampFile).mtimeMs : 0;

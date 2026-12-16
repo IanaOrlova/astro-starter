@@ -7,26 +7,28 @@ description: Final site check before handing over to the client or releasing —
 
 Don't fix anything along the way: first collect the full report, then agree with the user on what to fix.
 
-## 1. Build
-- `npx astro check` and `npm run build` — no errors or warnings.
-- `npm run preview` — from here on check the built site, not dev.
+## 1. Build and the automated checks: `npm run release-check`
+One command builds the site (`astro check` + build, for the environment of the current branch: `dev` → the test site) and checks `dist/`; the report goes to the terminal and `.cache/release-check.md`, 🔴 makes it exit with an error. It covers:
+- **HTML validity** (`html-validate`, rules in `.htmlvalidate.json`);
+- **links**: every `<a>` has a real `href`, internal ones lead to existing pages or redirects, anchors to existing `id`s; external ones have `rel="nofollow noreferrer noopener"`, the owner's own socials `rel="me noopener noreferrer"` (no nofollow);
+- **images**: `alt` (never `Page - N`; an empty alt only with `aria-hidden`), `width`, `height`, at most a few `fetchpriority="high"`;
+- **meta**: `lang`, a unique `<title>` and `description`, canonical, `og:image`, favicon, exactly one `<h1>`;
+- **CSS layers**: the `@layer` order is the first style in `<head>`; **SVG blurs** (stdDeviation > 10);
+- **SEO files**: `robots.txt` with the sitemap, every page in the sitemap with the address of its environment, the test site `noindex`, `/admin` → Studio (with Sanity);
+- **template leftovers** (🔴 on the live site, 🟡 on the test site): placeholder logo / icons / share image / tokens (same file as in the template), `WORKERS_SUBDOMAIN = 'example'`, `SITE.name`, the `Intro` section, `[…]` on `/privacy`;
+- **console**: Chromium opens and scrolls every page of `astro preview`: no error, warning, log or failed file.
 
-## 2. Automated checks
+`-- --no-build` checks the existing `dist/`, `-- --no-browser` skips the console. Put the script's findings into the report (section 5) as they are.
+
+## 2. Checks the command doesn't do
 | Check | How |
 |---|---|
-| HTML validity | `npx html-validate "dist/**/*.html"` |
-| CSS errors | `npx stylelint "dist/**/*.css"` (basic rules) or the W3C CSS validator for key pages |
-| CSS layers | in `dist/index.html` the `@layer tokens, reset, base, vendor, typography, components, utilities` declaration comes first in `<head>`; `!important` only in reduced-motion and autofill |
-| Links | walk `dist/`: every `<a>` has an `href`, internal ones lead to existing pages, anchors to existing `id`s; external ones have `rel="nofollow noreferrer noopener"`, the owner's own socials `rel="me noopener noreferrer"` (no nofollow) |
-| Images | every `<img>` has `alt` (content photos: meaningful, never empty and never `Page - N`; decor: `alt=""` + `aria-hidden`), `width`, `height`; `fetchpriority="high"` only in the hero |
-| Console | Playwright opens every page: no error, warning or log in the console |
-| Lighthouse | `npx lighthouse <url> --preset=desktop` and mobile for the home page and 1–2 typical pages: Performance, Accessibility, Best Practices, SEO |
-| Scroll smoothness | Playwright with CPU throttling ×4 scrolls the home page and typical pages: no stretch of dropped frames (rAF > 50 ms); no SVG with a big blur in `dist/` (the build-gate hook checks it, `rules/css.md` → "Big blurred decor") |
+| CSS errors | `npx stylelint "dist/**/*.css"` (basic rules) or the W3C CSS validator for key pages; `!important` only in reduced-motion, paused animations and autofill |
+| Lighthouse | `npm run preview`, then `npx lighthouse <url> --preset=desktop` and mobile for the home page and 1–2 typical pages: Performance, Accessibility, Best Practices, SEO |
+| Scroll smoothness | Playwright with CPU throttling ×4 scrolls the home page and typical pages: no stretch of dropped frames (rAF > 50 ms) |
 | Unused | classes from `global.css` missing in `dist/**/*.html`; components and scripts imported nowhere |
-| SEO files | `sitemap-index.xml` exists and lists all pages; `robots.txt` lists the sitemap; with Sanity `/admin` redirects to the hosted Studio; the test site (`<slug>-staging`) is `noindex` |
-| Meta | every page has a unique `<title>` and `description`, `og:image`, `lang`, favicon |
+| Meaningful texts | alt texts and meta texts make sense (the command only checks they exist); `/privacy` text agreed with the client; fonts are the design's |
 | Languages | code comments in English; Studio labels (with Sanity) and site content in the project's language |
-| Template leftovers | no placeholders from the template: no `[…]` placeholders left on `/privacy` (company, email, dates, storage period) and the text is agreed with the client; `design/figma-variables.json` and the tokens come from this project's design (not the template's), the fonts are the design's, `logo.svg`, `public/` icons and the share image `public/og-default.png` are the project's, `SITE` in `site.config.mjs` is filled and `WORKERS_SUBDOMAIN` is not `example`, the example section `Intro` is gone |
 
 ## 3. Screenshots
 Playwright, full page, widths **2560 / 1920 / 1536 / 1440 / 1366 / 1024 / 834 / 390** → `.cache/release-screens/<page>/<width>.png`.

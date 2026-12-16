@@ -6,12 +6,14 @@ import Modal from './Modal.astro';
 
 interface Props {
   closeLabel?: string;
+  /** The dialog's name for screen readers until a video opens (then it is the video title) */
+  label?: string;
 }
 
-const { closeLabel } = Astro.props;
+const { closeLabel, label = 'Відео' } = Astro.props;
 ---
 
-<Modal id="video-modal" class="video-modal" closeLabel={closeLabel} data-video-modal>
+<Modal id="video-modal" class="video-modal" closeLabel={closeLabel} aria-label={label} data-video-modal>
   <div class="video-modal_frame" data-video-modal-frame></div>
 </Modal>
 

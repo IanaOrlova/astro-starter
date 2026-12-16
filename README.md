@@ -51,4 +51,8 @@ and then: fills the workers.dev address in `site.config.mjs`; creates the lead d
 
 ## What is a placeholder
 
-Tokens, fonts, the logo, the favicon and icons, `SITE.themeColor`, and the look of the header, footer, popup and 404 come from the template and are replaced per project. `release-check` flags any that are left.
+Tokens, fonts, the logo, the favicon and icons, `SITE.themeColor`, and the look of the header, footer, popup and 404 come from the template and are replaced per project. `npm run release-check` flags any that are left (it compares the files with the template's: when a placeholder file changes in the template, update its hash in `PLACEHOLDERS` of `scripts/release-check.mjs`).
+
+## Before handover: `npm run release-check`
+
+Builds the site and checks the built pages: HTML, links and anchors, images, meta, sitemap / robots / noindex, template leftovers, the browser console. The report is in Russian, in the terminal and `.cache/release-check.md`; anything 🔴 makes it fail. Lighthouse, screenshots and the manual checklist are in the `release-check` skill.

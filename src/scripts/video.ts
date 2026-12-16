@@ -39,7 +39,9 @@ export function initVideos(): void {
     const frame = dialog?.querySelector<HTMLElement>('[data-video-modal-frame]');
     if (open?.dataset.videoUrl && dialog && frame) {
       // The button also has data-modal-open: ui/Modal opens the dialog, locks the scroll and returns the focus
-      frame.replaceChildren(createPlayer(open.dataset.videoUrl, titleOf(open)));
+      const title = titleOf(open);
+      frame.replaceChildren(createPlayer(open.dataset.videoUrl, title));
+      if (title) dialog.setAttribute('aria-label', title);
     }
   });
 
