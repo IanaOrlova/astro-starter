@@ -7,6 +7,8 @@ description: Build a section or page from a Figma frame link — from the plan t
 
 Work strictly step by step. **No code until the user has approved the plan (step 2).**
 
+**One section** → steps 1–6 below, in this chat. **A whole page (several sections)** → the "Whole page" mode at the end: one plan here, then each section built by the `section-builder` agent, one after another.
+
 ## 1. Study the frame
 Via Figma MCP (read-only):
 - `get_metadata` — layer structure if the frame is large; then targeted calls for the needed nodes.
@@ -83,3 +85,16 @@ Briefly, in Russian:
 - questions.
 
 **Commit only after the user confirms.**
+
+## Whole page: sections built by agents
+Why: a long chat that builds every section in a row fills up with earlier sections and starts mixing them up. Each `section-builder` agent starts clean and sees only the rules, its frame and what was already built.
+
+1. **Study the page here, lightly:** `get_metadata` for the frames (section boundaries and node ids, desktop and mobile) and `get_screenshot` of the whole page. Detailed `get_design_context` per section is the agent's job: the Figma request limit is small, don't fetch twice.
+2. **One plan for the page** (format of step 2, per section), plus a **shared part**: components used by several sections (who builds each one first), the section order on the page, the page SEO texts. The user approves it here; agents never plan.
+3. **Start the dev server** once (agents use it for screenshots and don't start their own).
+4. **Agents one at a time, top to bottom** (`Agent`, `subagent_type: section-builder`, never in parallel: they share `content.ts`, `queries.ts`, the seed script and shared components). The task for each agent:
+   - the section's part of the plan and the shared part;
+   - the Figma file key and the section's node ids (desktop / mobile);
+   - **what earlier sections built**: copied from their reports ("New for later sections").
+5. **After each agent:** read its report, look at its screenshots next to the earlier sections (same button, same spacing rhythm, no duplicate component). Something off or a question in the report → fix it or ask the user before the next agent: later sections build on this one.
+6. **At the end:** screenshots of the whole page at 1536 / 768 / 390, then step 6 (hand over) for the whole page in one message, with every agent's open questions.

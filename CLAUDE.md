@@ -78,10 +78,10 @@ Project settings (name, language, address per environment, `noindex` until launc
 
 ## Skills
 <!-- sanity:start -->
-- `figma-to-section`: Figma frame → finished section (plan → build → Sanity schema → self-check).
+- `figma-to-section`: Figma frame → finished section (plan → build → Sanity schema → self-check). A whole page: one plan here, then the `section-builder` agent builds the sections one at a time.
 <!-- sanity:end -->
 <!-- static:start -->
-- `figma-to-section`: Figma frame → finished section (plan → build → content in `src/data` → self-check).
+- `figma-to-section`: Figma frame → finished section (plan → build → content in `src/data` → self-check). A whole page: one plan here, then the `section-builder` agent builds the sections one at a time.
 <!-- static:end -->
 - `figma-tokens`: Figma variables (or a draft from the design) → `src/styles/tokens/`.
 <!-- sanity:start -->
