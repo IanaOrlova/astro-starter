@@ -87,6 +87,11 @@ const items = nav.filter((item) => item.label && item.href);
       z-index: 100;
     }
 
+    /* Page transitions (global.css): the bar stays in place while the page content cross-fades */
+    .header_bar {
+      view-transition-name: site-header;
+    }
+
     .header_bar {
       padding-block: var(--gap-xl);
       /* bg/section at 10% opacity — as in the Figma navbar */

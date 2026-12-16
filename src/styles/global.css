@@ -593,3 +593,31 @@
     }
   }
 }
+
+/* =========================================================
+   Page transitions (native cross-document View Transitions, no JS router)
+   A click on a link of the site cross-fades the old page into the new one instead of a white flash.
+   The header bar has its own name: it stays in place while the content fades. Browsers without support
+   just open the page. Off with the system "reduce motion" setting and with the "pause animations" button.
+   The at-rule stays outside the layers: it is not a style rule, nothing to override.
+   ========================================================= */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@layer base {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: var(--duration-base);
+    animation-timing-function: var(--ease-out);
+  }
+
+  /* Paused animations: the new page appears at once */
+  :root[data-motion='paused']::view-transition-group(*),
+  :root[data-motion='paused']::view-transition-old(*),
+  :root[data-motion='paused']::view-transition-new(*) {
+    animation: none;
+  }
+}

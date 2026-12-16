@@ -9,6 +9,9 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   integrations: [sitemap()],
+  // Every link of the site is fetched in the background when the mouse is over it (or it gets keyboard focus):
+  // the next page opens almost at once. Page transitions themselves: global.css → "Page transitions"
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   build: {
     // Small stylesheets are inlined into HTML, large ones go to a separate file
     inlineStylesheets: 'auto',
