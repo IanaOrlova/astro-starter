@@ -1,0 +1,143 @@
+---
+// Checkbox with a text label (the slot: text, links allowed — e.g. consent with a privacy policy link).
+// In a form (src/scripts/forms.js): required → data-form-required; unchecked on submit → the box gets the
+// "error" class (data-form-checkbox) and the error text under it shows; checking it clears the error.
+// A native <input> styled with appearance: none (like ui/RadioGroup): keyboard, focus and screen readers work as is.
+import { fallbackTexts } from '../../lib/content';
+
+interface Props extends astroHTML.JSX.LabelHTMLAttributes {
+  id: string;
+  name: string;
+  value?: string;
+  checked?: boolean;
+  required?: boolean;
+  disabled?: boolean;
+  /** Error text when a required box is left unchecked */
+  error?: string;
+}
+
+const {
+  id,
+  name,
+  value = 'yes',
+  checked = false,
+  required = false,
+  disabled = false,
+  error,
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<div class:list={['checkbox', className]}>
+  <label class="checkbox_label" for={id} {...rest}>
+    <input
+      type="checkbox"
+      id={id}
+      name={name}
+      value={value}
+      checked={checked}
+      disabled={disabled}
+      class="checkbox_input"
+      data-form-checkbox
+      data-form-required={required ? '' : undefined}
+    />
+    <span class="checkbox_text"><slot /></span>
+  </label>
+  {required && (
+    <p class="checkbox_error body-sm" data-form-error data-form-error-for={id}>
+      {error || fallbackTexts.checkboxRequired}
+    </p>
+  )}
+</div>
+
+<style is:global>
+  @layer components {
+    .checkbox_label {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: var(--gap-tiny);
+      cursor: pointer;
+    }
+
+    /* 24×24 box: 2px outline; checked — a brand fill with a white tick */
+    .checkbox_input {
+      appearance: none;
+      position: relative;
+      flex-shrink: 0;
+      width: var(--size-24);
+      height: var(--size-24);
+      margin: 0;
+      border: 2px solid var(--icon-default-grey);
+      border-radius: var(--size-4);
+      background-color: var(--bg-card-white);
+      cursor: pointer;
+      transition:
+        border-color var(--duration-fast) var(--ease-out),
+        background-color var(--duration-fast) var(--ease-out);
+    }
+
+    /* The tick: a mask shape filled with the token color (no color hardcoded in the SVG) */
+    .checkbox_input::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: var(--bg-card-white);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 10.5l3.5 3.5 7.5-8' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        center / 100% no-repeat;
+      opacity: 0;
+      transition: opacity var(--duration-fast) var(--ease-out);
+    }
+
+    .checkbox_input:checked {
+      border-color: var(--stroke-brand);
+      background-color: var(--stroke-brand);
+    }
+
+    .checkbox_input:checked::before {
+      opacity: 1;
+    }
+
+    @media (hover: hover) {
+      .checkbox_label:hover .checkbox_input:not(:disabled) {
+        border-color: var(--stroke-brand);
+      }
+    }
+
+    .checkbox_input:focus-visible {
+      outline: 2px solid var(--stroke-brand);
+      outline-offset: 2px;
+    }
+
+    .checkbox_input.error {
+      border-color: var(--input-border-error);
+      background-color: var(--input-bg-error);
+    }
+
+    .checkbox_input:disabled {
+      border-color: var(--input-border-disabled);
+      background-color: var(--input-bg-disabled);
+      cursor: default;
+    }
+
+    .checkbox_input:disabled + .checkbox_text {
+      color: var(--input-text-disabled);
+    }
+
+    /* The text sits on the box's middle: a line is about as tall as the box */
+    .checkbox_text {
+      padding-top: calc((var(--size-24) - 1lh) / 2);
+    }
+
+    .checkbox_text a {
+      text-decoration: underline;
+    }
+
+    /* Shown by forms.js */
+    .checkbox_error {
+      display: none;
+      margin-top: var(--gap-tiny);
+      color: var(--input-text-error);
+    }
+  }
+</style>

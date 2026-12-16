@@ -95,7 +95,7 @@ Project settings (name, language, address per environment, `noindex` until launc
 
 ## Commands
 <!-- sanity:start -->
-- `npm run dev`: dev server (site only).
+- `npm run dev`: dev server (site only). http://localhost:4321/styleguide — every ui component in its states (dev only, like the Webflow Style Guide page).
 - `cd studio && npm run dev`: the Studio locally (http://localhost:3333). `cd studio && npm run deploy`: publish the Studio (only after schema changes; needs `npx sanity login` once).
 <!-- sanity:end -->
 <!-- static:start -->

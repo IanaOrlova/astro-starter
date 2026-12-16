@@ -1,0 +1,80 @@
+---
+// Running line, pure CSS: the slot content (words, logos, icons) moves endlessly in one direction.
+// The track holds two identical halves of `repeat` copies each and moves by one half, so it restarts without a jump.
+// `repeat` must make one half wider than the widest screen (2560): raise it for short content.
+// Screen readers get the content once (the first copy), the rest is aria-hidden.
+// Stops by itself with the "pause animations" button and the system "reduce motion" setting (global.css).
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  /** Seconds for one half to pass: bigger — slower */
+  duration?: number;
+  /** Moves to the right instead of the left */
+  reverse?: boolean;
+  /** Copies of the content in one half */
+  repeat?: number;
+  /** Stops while the mouse is over it */
+  pauseOnHover?: boolean;
+}
+
+const { duration = 40, reverse = false, repeat = 4, pauseOnHover = false, class: className, ...rest } = Astro.props;
+const content = await Astro.slots.render('default');
+const copies = Array.from({ length: repeat * 2 }, (_, i) => i);
+---
+
+{
+  content.trim() && (
+    <div
+      class:list={['marquee', reverse && 'type--reverse', pauseOnHover && 'type--pause-on-hover', className]}
+      style={`--marquee-duration: ${duration}s`}
+      {...rest}
+    >
+      <div class="marquee_track">
+        {copies.map((i) => (
+          <div class="marquee_item" aria-hidden={i > 0 ? 'true' : undefined} set:html={content} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .marquee {
+      --marquee-gap: var(--gap-3xl);
+      display: flex;
+      overflow: clip;
+      white-space: nowrap;
+    }
+
+    .marquee_track {
+      display: flex;
+      flex-shrink: 0;
+      gap: var(--marquee-gap);
+      padding-right: var(--marquee-gap);
+      animation: marquee-move var(--marquee-duration) linear infinite;
+    }
+
+    .marquee.type--reverse .marquee_track {
+      animation-direction: reverse;
+    }
+
+    @media (hover: hover) {
+      .marquee.type--pause-on-hover:hover .marquee_track {
+        animation-play-state: paused;
+      }
+    }
+
+    .marquee_item {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: var(--marquee-gap);
+    }
+
+    /* Half of the track = one half of the copies (the gap after the last one is the padding) */
+    @keyframes marquee-move {
+      to {
+        translate: -50% 0;
+      }
+    }
+  }
+</style>

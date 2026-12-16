@@ -1,0 +1,112 @@
+---
+// Breadcrumbs above the page <h1> (rules/seo.md → Breadcrumbs): Home › Section › Current page.
+// The last item is the current page: not a link, aria-current. One line: what doesn't fit ends with "…"
+// (the current page title shrinks first). Adds the BreadcrumbList JSON-LD for search engines itself.
+import Icon from './Icon.astro';
+
+interface Crumb {
+  label: string;
+  /** Empty for the last item (the current page) */
+  href?: string;
+}
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  items: Crumb[];
+  /** Name of the navigation for screen readers, in the project's language */
+  navLabel?: string;
+}
+
+const { items, navLabel = 'Хлібні крихти', class: className, ...rest } = Astro.props;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: item.label,
+    // The current page: its own address
+    item: new URL(item.href ?? Astro.url.pathname, Astro.site).href,
+  })),
+};
+---
+
+{
+  items.length > 0 && (
+    <nav class:list={['breadcrumbs', className]} aria-label={navLabel} {...rest}>
+      <ol class="breadcrumbs_list body-sm" role="list">
+        {items.map((item, i) => {
+          const last = i === items.length - 1;
+          return (
+            <li class:list={['breadcrumbs_item', last && '--is--last']}>
+              {i > 0 && <Icon name="chevron-right" size="tiny" class="breadcrumbs_separator" />}
+              {last || !item.href ? (
+                <span class="breadcrumbs_current" aria-current={last ? 'page' : undefined}>
+                  {item.label}
+                </span>
+              ) : (
+                <a href={item.href} class="breadcrumbs_link">
+                  {item.label}
+                </a>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    </nav>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .breadcrumbs_list {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .breadcrumbs_item {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      min-width: 0;
+    }
+
+    /* The current page title gives way first, then cuts with "…" */
+    .breadcrumbs_item.--is--last {
+      flex-shrink: 1;
+    }
+
+    .breadcrumbs_current {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: var(--text-default-secondary);
+    }
+
+    .breadcrumbs_separator {
+      margin-inline: var(--gap-tiny);
+      color: var(--text-default-secondary);
+    }
+
+    .breadcrumbs_link {
+      color: var(--text-default-primary);
+      text-decoration: none;
+      transition: color var(--duration-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .breadcrumbs_link:hover {
+        color: var(--text-link-hover);
+      }
+    }
+
+    .breadcrumbs_link:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+  }
+</style>

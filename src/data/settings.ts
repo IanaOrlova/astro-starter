@@ -37,13 +37,14 @@ export const settings = {
     formatLabel: '',
     formatOptions: [],
     submitText: 'Надіслати заявку',
-    consentText: 'Надсилаючи заявку, ви погоджуєтеся на обробку персональних даних відповідно до',
+    consentText: 'Погоджуюся на обробку персональних даних відповідно до',
     consentLinkText: 'політики конфіденційності',
     waitingText: 'Надсилаємо…',
     errorName: 'Введіть ім’я',
     errorPhone: 'Введіть телефон',
     errorEmailEmpty: 'Введіть email',
     errorEmail: 'Вкажіть коректний email',
+    errorConsent: 'Підтвердіть згоду на обробку даних',
     successTitle: 'Дякуємо! Заявку отримано',
     successText: 'Ми зв’яжемося з вами найближчим часом.',
     failText: 'Не вдалося надіслати заявку. Перевірте з’єднання з інтернетом і спробуйте ще раз.',
@@ -51,10 +52,15 @@ export const settings = {
 } satisfies SettingsData;
 
 // Built-in texts for when the matching text is left empty (an emptied field in Sanity, or none in src/data):
-// a required field still explains its error, the dialog still has a name for screen readers.
+// a required field still explains its error, the dialog still has a name for screen readers,
+// the required consent checkbox still has a label.
 export const fallbackTexts = {
   fieldRequired: 'Заповніть це поле',
   emailInvalid: 'Вкажіть коректний email',
   sending: 'Надсилаємо…',
   requestPopupLabel: 'Залишити заявку',
+  checkboxRequired: 'Поставте позначку',
+  consentRequired: 'Підтвердіть згоду на обробку даних',
+  consentText: 'Погоджуюся на обробку персональних даних відповідно до',
+  consentLinkText: 'політики конфіденційності',
 };

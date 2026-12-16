@@ -1,0 +1,35 @@
+---
+// Icon from src/assets/svg/ by file name, as inline markup (rules/seo.md → SVG as markup): <Icon name="close" />.
+// Size from the Figma icon tokens (--icon-height-*); color = currentColor of the parent (the SVG uses currentColor).
+// Decorative by default (aria-hidden). With label it is announced (role="img"): an icon that carries meaning alone.
+// An unknown name stops the build with the list of available icons.
+const icons = import.meta.glob<{ default: (props: Record<string, unknown>) => unknown }>('../../assets/svg/*.svg', {
+  eager: true,
+});
+
+interface Props extends astroHTML.JSX.SVGAttributes {
+  /** File name in src/assets/svg/ without .svg */
+  name: string;
+  size?: 'tiny' | 'sm' | 'md' | 'lg';
+  /** What the icon means, when there is no text next to it */
+  label?: string;
+}
+
+const { name, size = 'sm', label, class: className, ...rest } = Astro.props;
+const Svg = icons[`../../assets/svg/${name}.svg`]?.default;
+if (!Svg) {
+  const available = Object.keys(icons).map((key) => key.replace(/^.*\/|\.svg$/g, ''));
+  throw new Error(`Icon "${name}" not found in src/assets/svg/. Available: ${available.join(', ')}`);
+}
+const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' };
+---
+
+<Svg class:list={['icon', `icon-${size}`, className]} {...a11y} {...rest} />
+
+<style is:global>
+  @layer components {
+    .icon {
+      flex-shrink: 0;
+    }
+  }
+</style>

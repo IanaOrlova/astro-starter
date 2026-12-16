@@ -1,8 +1,9 @@
 ---
-// Lead form: name, phone, email, comment, format, button + "success" / "submit error" states.
+// Lead form: name, phone, email, comment, format, a required consent checkbox, button + "success" / "submit error" states.
 // Validation — src/scripts/forms.js, submit — src/scripts/form-submit.js → worker/lead.ts (email via Resend).
 // Width and position are set by the section with a class on the root.
 import Button from '../ui/Button.astro';
+import Checkbox from '../ui/Checkbox.astro';
 import Input from '../ui/Input.astro';
 import RadioGroup from '../ui/RadioGroup.astro';
 import type { LeadFormData } from '../../lib/types';
@@ -13,9 +14,11 @@ interface Props extends astroHTML.JSX.HTMLAttributes {
   formName: string;
   /** Texts from the site settings (leadForm) */
   data?: LeadFormData;
+  /** The required personal data consent checkbox; false — no checkbox (e.g. the client's lawyer says it isn't needed) */
+  consent?: boolean;
 }
 
-const { formName, data = {}, class: className, ...rest } = Astro.props;
+const { formName, data = {}, consent = true, class: className, ...rest } = Astro.props;
 const {
   namePlaceholder = 'Ім’я',
   phonePlaceholder = 'Телефон',
@@ -31,6 +34,7 @@ const {
   errorPhone,
   errorEmailEmpty,
   errorEmail,
+  errorConsent,
   successTitle,
   successText,
   failText,
@@ -105,6 +109,18 @@ const id = (field: string) => `${formName}-${field}`;
       )}
     </div>
     <div class="lead-form_actions">
+      {consent && (
+        <Checkbox
+          id={id('agreement')}
+          name="agreement"
+          required
+          error={errorConsent || fallbackTexts.consentRequired}
+          class="body-sm text-default-secondary"
+        >
+          {consentText || fallbackTexts.consentText}{' '}
+          <a href="/privacy">{consentLinkText || fallbackTexts.consentLinkText}</a>
+        </Checkbox>
+      )}
       <Button
         text={submitText}
         type="submit"
@@ -113,16 +129,6 @@ const id = (field: string) => `${formName}-${field}`;
         data-submit-button="true"
         data-waiting-text={waitingText || fallbackTexts.sending}
       />
-      {(consentText || consentLinkText) && (
-        <p class="body-sm text-default-secondary">
-          {consentText}{' '}
-          {consentLinkText && (
-            <a href="/privacy" class="lead-form_consent-link">
-              {consentLinkText}
-            </a>
-          )}
-        </p>
-      )}
     </div>
   </form>
 
@@ -153,24 +159,13 @@ const id = (field: string) => `${formName}-${field}`;
       width: 100%;
     }
 
-    /* The button and the personal data consent note under it */
+    /* The consent checkbox and the button under it */
     .lead-form_actions {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       gap: var(--gap-sm);
       width: 100%;
-    }
-
-    .lead-form_consent-link {
-      text-decoration: underline;
-      transition: color var(--duration-fast) var(--ease-out);
-    }
-
-    @media (hover: hover) {
-      .lead-form_consent-link:hover {
-        color: var(--text-default-primary);
-      }
     }
 
     /* States after submit are shown by form-submit.js */

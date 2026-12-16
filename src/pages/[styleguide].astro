@@ -1,0 +1,138 @@
+---
+// Style guide (like the Style Guide page in Webflow): every ui component in its variants and states, on one page.
+// Only in `npm run dev` → http://localhost:4321/styleguide. Never built: getStaticPaths gives no pages in production.
+// Add a block here for every new ui component; Claude checks components on this page with screenshots.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/ui/Breadcrumbs.astro';
+import Button from '../components/ui/Button.astro';
+import Checkbox from '../components/ui/Checkbox.astro';
+import Icon from '../components/ui/Icon.astro';
+import Input from '../components/ui/Input.astro';
+import Link from '../components/ui/Link.astro';
+import Marquee from '../components/ui/Marquee.astro';
+import Pagination from '../components/ui/Pagination.astro';
+import RadioGroup from '../components/ui/RadioGroup.astro';
+
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { styleguide: 'styleguide' } }] : [];
+}
+
+const icons = Object.keys(import.meta.glob('../assets/svg/*.svg')).map((key) => key.replace(/^.*\/|\.svg$/g, ''));
+---
+
+<BaseLayout title="Стайлгайд" seo={{ noindex: true }}>
+  <div class="styleguide container">
+    <h1 class="title-h2">Стайлгайд</h1>
+
+    <section class="styleguide_block">
+      <h2 class="title-h4">Link</h2>
+      <div class="styleguide_row body-md">
+        <Link href="/privacy">Внутрішнє посилання</Link>
+        <Link href="#intro">Якір секції</Link>
+        <Link href="https://example.com">Зовнішнє (нова вкладка, nofollow)</Link>
+        <Link href="https://instagram.com/example" owner>Свій профіль (rel=me)</Link>
+        <Link href="/privacy" variant="underline" class="body-md">Варіант underline</Link>
+      </div>
+    </section>
+
+    <section class="styleguide_block">
+      <h2 class="title-h4">Button</h2>
+      <div class="styleguide_row">
+        <Button text="Primary" />
+        <Button text="Secondary" variant="secondary" />
+        <Button text="Посилання" href="/privacy" />
+        <Button text="Disabled" disabled />
+      </div>
+    </section>
+
+    <section class="styleguide_block">
+      <h2 class="title-h4">Icon</h2>
+      <div class="styleguide_row">
+        {icons.map((name) => <Icon name={name} size="md" label={name} />)}
+      </div>
+      <div class="styleguide_row">
+        <Icon name="plus" size="tiny" />
+        <Icon name="plus" size="sm" />
+        <Icon name="plus" size="md" />
+        <Icon name="plus" size="lg" />
+      </div>
+    </section>
+
+    <section class="styleguide_block">
+      <h2 class="title-h4">Form fields</h2>
+      <form class="styleguide_form" data-functional-form novalidate>
+        <Input id="sg-name" name="name" label="Ім’я" placeholder="Ім’я" required error="Введіть ім’я" />
+        <Input id="sg-disabled" name="disabled" label="Вимкнене" placeholder="Вимкнене поле" disabled />
+        <RadioGroup name="format" label="Формат" srLabel="Формат" options={['Онлайн', 'Офлайн']} />
+        <Checkbox id="sg-agreement" name="agreement" required error="Підтвердіть згоду" class="body-sm">
+          Погоджуюся з <a href="/privacy">політикою конфіденційності</a>
+        </Checkbox>
+        <Checkbox id="sg-checked" name="news" checked class="body-sm">Відмічений</Checkbox>
+        <Checkbox id="sg-off" name="off" disabled class="body-sm">Вимкнений</Checkbox>
+        <Button text="Перевірити (покаже помилки)" type="submit" data-submit-button="true" />
+      </form>
+    </section>
+
+    <section class="styleguide_block">
+      <h2 class="title-h4">Breadcrumbs</h2>
+      <Breadcrumbs
+        items={[
+          { label: 'Головна', href: '/' },
+          { label: 'Блог', href: '/blog' },
+          { label: 'Дуже довга назва статті, яка не поміщається в один рядок на мобільному екрані' },
+        ]}
+      />
+    </section>
+
+    <section class="styleguide_block">
+      <h2 class="title-h4">Pagination</h2>
+      <Pagination current={1} total={5} baseUrl="/blog" />
+      <Pagination current={11} total={24} baseUrl="/blog" />
+      <Pagination current={24} total={24} baseUrl="/blog" />
+    </section>
+
+    <section class="styleguide_block">
+      <h2 class="title-h4">Marquee</h2>
+      <Marquee class="title-h3">
+        <span>Бігучий рядок</span>
+        <Icon name="plus" size="md" />
+      </Marquee>
+      <Marquee reverse pauseOnHover duration={25} class="body-lg">
+        <span>У зворотний бік, пауза при наведенні</span>
+        <Icon name="check-circle" size="sm" />
+      </Marquee>
+    </section>
+  </div>
+</BaseLayout>
+
+<style is:global>
+  @layer components {
+    .styleguide {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-4xl);
+      padding-block: calc(140 / 16 * 1rem * var(--fluid-scale)) var(--section-padding-lg);
+    }
+
+    .styleguide_block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-lg);
+    }
+
+    .styleguide_row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gap-lg) var(--gap-2xl);
+    }
+
+    .styleguide_form {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--gap-md);
+      max-width: calc(480 / 16 * 1rem * var(--fluid-scale));
+    }
+  }
+</style>

@@ -1,0 +1,180 @@
+---
+// Pagination of a list (rules/sanity.md → Lists and pagination): ← 1 … 10 11 12 … 24 →
+// Not shown when everything fits on one page. The arrows are disabled on the first and last page.
+// Works with Astro paginate(): <Pagination current={page.currentPage} total={page.lastPage} baseUrl="/blog" />,
+// page 1 = baseUrl, page N = baseUrl/N. anchor — the id of the list: a page change lands at the top of the list.
+import Icon from './Icon.astro';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  current: number;
+  total: number;
+  /** Address of page 1, e.g. "/blog" */
+  baseUrl: string;
+  /** id of the list on the page, without # */
+  anchor?: string;
+  /** Texts for screen readers, in the project's language */
+  navLabel?: string;
+  prevLabel?: string;
+  nextLabel?: string;
+  pageLabel?: string;
+}
+
+const {
+  current,
+  total,
+  baseUrl,
+  anchor,
+  navLabel = 'Сторінки',
+  prevLabel = 'Попередня сторінка',
+  nextLabel = 'Наступна сторінка',
+  pageLabel = 'Сторінка',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const base = baseUrl.replace(/\/$/, '');
+const hash = anchor ? `#${anchor}` : '';
+const href = (n: number) => `${n === 1 ? base || '/' : `${base}/${n}`}${hash}`;
+
+/** Page numbers with gaps (null = "…"): the first, the last and the current one with its neighbours */
+function pages(): (number | null)[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const around = [current - 1, current, current + 1].filter((n) => n > 1 && n < total);
+  // Near an end show 4 pages in a row, so the "…" never hides a single page
+  if (current <= 3) around.splice(0, around.length, 2, 3, 4);
+  if (current >= total - 2) around.splice(0, around.length, total - 3, total - 2, total - 1);
+  const first = around[0];
+  const last = around[around.length - 1];
+  const list: (number | null)[] = [1];
+  // A gap of exactly one page shows that page instead of "…"
+  if (first === 3) list.push(2);
+  else if (first > 3) list.push(null);
+  list.push(...around);
+  if (last === total - 2) list.push(total - 1);
+  else if (last < total - 2) list.push(null);
+  list.push(total);
+  return list;
+}
+---
+
+{
+  total > 1 && (
+    <nav class:list={['pagination', className]} aria-label={navLabel} {...rest}>
+      <ul class="pagination_list" role="list">
+        <li>
+          {current > 1 ? (
+            <a href={href(current - 1)} class="pagination_arrow type--prev" aria-label={prevLabel}>
+              <Icon name="chevron-right" />
+            </a>
+          ) : (
+            <span class="pagination_arrow type--prev" aria-disabled="true" aria-label={prevLabel} role="link">
+              <Icon name="chevron-right" />
+            </span>
+          )}
+        </li>
+        {pages().map((n) =>
+          n === null ? (
+            <li class="pagination_gap body-md" aria-hidden="true">
+              …
+            </li>
+          ) : (
+            <li>
+              <a
+                href={href(n)}
+                class="pagination_page body-md"
+                aria-current={n === current ? 'page' : undefined}
+                aria-label={`${pageLabel} ${n}`}
+              >
+                {n}
+              </a>
+            </li>
+          ),
+        )}
+        <li>
+          {current < total ? (
+            <a href={href(current + 1)} class="pagination_arrow" aria-label={nextLabel}>
+              <Icon name="chevron-right" />
+            </a>
+          ) : (
+            <span class="pagination_arrow" aria-disabled="true" aria-label={nextLabel} role="link">
+              <Icon name="chevron-right" />
+            </span>
+          )}
+        </li>
+      </ul>
+    </nav>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .pagination_list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: var(--gap-tiny);
+    }
+
+    .pagination_page,
+    .pagination_arrow,
+    .pagination_gap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: var(--size-40);
+      height: var(--size-40);
+    }
+
+    .pagination_page,
+    .pagination_arrow {
+      border-radius: var(--border-radius-full);
+      color: var(--text-default-primary);
+      text-decoration: none;
+      transition:
+        background-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out);
+    }
+
+    .pagination_page[aria-current='page'] {
+      background-color: var(--stroke-brand);
+      color: var(--bg-card-white);
+      pointer-events: none;
+    }
+
+    /* Mobile: 9 items fit in one line */
+    @media (max-width: 479px) {
+      .pagination_list {
+        gap: 0;
+      }
+
+      .pagination_page,
+      .pagination_arrow,
+      .pagination_gap {
+        min-width: var(--size-32);
+        height: var(--size-32);
+      }
+    }
+
+    .pagination_arrow.type--prev .icon {
+      rotate: 180deg;
+    }
+
+    .pagination_arrow[aria-disabled='true'] {
+      color: var(--icon-default-grey-l1);
+    }
+
+    @media (hover: hover) {
+      a.pagination_page:not([aria-current]):hover,
+      a.pagination_arrow:hover {
+        color: var(--text-link-hover);
+      }
+    }
+
+    .pagination_page:focus-visible,
+    .pagination_arrow:focus-visible {
+      outline: 2px solid var(--stroke-brand);
+      outline-offset: 2px;
+    }
+  }
+</style>

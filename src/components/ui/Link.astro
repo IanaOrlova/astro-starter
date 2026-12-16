@@ -1,0 +1,60 @@
+---
+// Link with the right attributes set by itself (rules/seo.md → Links):
+//   - another site → new tab + rel="nofollow noreferrer noopener";
+//   - the site owner's own profile (owner) → rel="me noopener noreferrer", no nofollow (confirms the brand);
+//   - a home page anchor ("#about") on another page → "/#about";
+//   - no visible text (an icon) → label becomes aria-label.
+// variant "underline": text with a line under it (a text call to action, "See details"). The text style comes
+// from a class (`<Link class="body-md">`), the color from the section (currentColor).
+import { externalLinkAttrs, sectionHref } from '../../lib/links';
+
+interface Props extends astroHTML.JSX.AnchorHTMLAttributes {
+  href: string;
+  variant?: 'default' | 'underline';
+  /** The site owner's own profile (socials in the footer, the client's other sites) */
+  owner?: boolean;
+  /** Accessible name when the link has no text or the text says little ("Read more" → "Read more about X") */
+  label?: string;
+}
+
+const { href, variant = 'default', owner = false, label, class: className, ...rest } = Astro.props;
+const external = externalLinkAttrs(href);
+const relAttrs = owner && external.target ? { target: '_blank', rel: 'me noopener noreferrer' } : external;
+---
+
+<a
+  href={sectionHref(href, Astro.url.pathname)}
+  class:list={['link', variant !== 'default' && `type--${variant}`, className]}
+  aria-label={label}
+  {...relAttrs}
+  {...rest}
+>
+  <slot />
+</a>
+
+<style is:global>
+  @layer components {
+    .link {
+      color: inherit;
+      text-decoration: none;
+      transition: opacity var(--duration-fast) var(--ease-out);
+    }
+
+    .link.type--underline {
+      display: inline-block;
+      padding-bottom: var(--size-4);
+      border-bottom: max(1px, var(--border-width-sm)) solid currentColor;
+    }
+
+    @media (hover: hover) {
+      .link:hover {
+        opacity: 0.6;
+      }
+    }
+
+    .link:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: var(--size-4);
+    }
+  }
+</style>

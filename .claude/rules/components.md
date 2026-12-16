@@ -13,7 +13,9 @@ src/
 └─ styles/       # tokens/, global.css
 ```
 
-**Universal `ui/` minimum:** Button, Link, Icon, ContentImage, StaticImage, Input (+ textarea) / Checkbox / RadioGroup, Modal, VideoEmbed, Slider, Pagination, Breadcrumbs, MotionToggle ("pause animations").
+**Universal `ui/` minimum:** Button, Link (variant `underline` for a text call to action), Icon (`<Icon name="…">` from `src/assets/svg/`), ContentImage, StaticImage, Input (+ textarea) / Checkbox / RadioGroup, Modal, Marquee, VideoEmbed, Slider, Pagination, Breadcrumbs, MotionToggle ("pause animations").
+
+**Style guide:** `src/pages/[styleguide].astro` → http://localhost:4321/styleguide, only in `npm run dev` (never built). Every ui component in its variants and states; a new or changed ui component gets its block there, and its screenshots are checked there.
 
 - **Headings and text are plain tags with a text style class**, no wrapper components: `<h1 class="title-h2">`, `<p class="body-md">`. The tag is for SEO, the class is for the look.
 - **Container** is the `.container` class, no component.

@@ -12,6 +12,7 @@ interface Props extends Omit<astroHTML.JSX.HTMLAttributes, 'inputmode'> {
   type?: 'text' | 'tel' | 'email';
   multiline?: boolean;
   required?: boolean;
+  disabled?: boolean;
   autocomplete?: astroHTML.JSX.InputHTMLAttributes['autocomplete'];
   inputmode?: astroHTML.JSX.HTMLAttributes['inputmode'];
   /** Error when the field is empty */
@@ -28,6 +29,7 @@ const {
   type = 'text',
   multiline = false,
   required = false,
+  disabled = false,
   autocomplete,
   inputmode,
   error,
@@ -46,7 +48,7 @@ const validation = required ? ({ 'data-form-required': '', 'aria-required': 'tru
     {label}
   </label>
   {multiline ? (
-    <textarea id={id} name={name} placeholder={placeholder} class="field_input type--textarea" {...validation} />
+    <textarea id={id} name={name} placeholder={placeholder} class="field_input type--textarea" disabled={disabled} {...validation} />
   ) : (
     <input
       id={id}
@@ -56,6 +58,7 @@ const validation = required ? ({ 'data-form-required': '', 'aria-required': 'tru
       autocomplete={autocomplete}
       inputmode={inputmode}
       class="field_input"
+      disabled={disabled}
       {...validation}
     />
   )}

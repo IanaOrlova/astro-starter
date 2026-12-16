@@ -46,10 +46,12 @@ export interface LeadFormData {
   formatLabel?: string;
   formatOptions?: string[];
   submitText?: string;
-  /** Personal data consent note under the button */
+  /** Personal data consent: the label of the required checkbox above the button */
   consentText?: string;
-  /** Link to the privacy policy at the end of the consent note */
+  /** Link to the privacy policy at the end of the consent label */
   consentLinkText?: string;
+  /** Error when the consent box is left unchecked */
+  errorConsent?: string;
   waitingText?: string;
   errorName?: string;
   errorPhone?: string;
