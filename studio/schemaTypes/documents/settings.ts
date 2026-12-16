@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { imageField } from '../helpers';
+import { imageField, seoText } from '../helpers';
 
 /** Site settings (a single document): menu, footer and contacts, default SEO */
 export const settings = defineType({
@@ -161,6 +161,11 @@ export const settings = defineType({
       description: 'Для сторінок, де власний опис не заповнений. 120–160 символів.',
       type: 'text',
       rows: 3,
+      validation: seoText({
+        min: 120,
+        max: 160,
+        empty: 'Порожньо: сторінки без власного опису з’являться в Google без опису.',
+      }),
       group: 'seo',
     }),
     imageField({

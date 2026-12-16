@@ -1,4 +1,4 @@
-import { defineField } from 'sanity';
+import { defineField, type StringRule, type TextRule } from 'sanity';
 import { apiVersion } from '../../sanity/env';
 
 /** Section color themes: the modes of the Figma "Color" collection (src/styles/tokens/theme.css) */
@@ -81,4 +81,22 @@ export function imageField({ name, title, description, group, required = false }
       });
     },
   });
+}
+
+/**
+ * A soft check for SEO texts: a yellow warning (publishing still works) when the text is empty or its length is out of
+ * the recommended range. Texts are never blocked (rules/sanity.md → Fields); this only tells the client what Google
+ * will show. Pass `empty` only where an empty field is worth a warning (no useful fallback).
+ */
+export function seoText({ min, max, empty }: { min?: number; max: number; empty?: string }) {
+  return <R extends StringRule | TextRule>(rule: R) =>
+    rule.custom((value: unknown) => {
+      const length = typeof value === 'string' ? value.trim().length : 0;
+      const warn = (message: string) => ({ message, level: 'warning' as const });
+      if (!length) return empty ? warn(empty) : true;
+      if (min && length < min)
+        return warn(`Коротше за ${min} символів (зараз ${length}): Google може замінити опис уривком зі сторінки.`);
+      if (length > max) return warn(`Довше за ${max} символів (зараз ${length}): Google обріже текст.`);
+      return true;
+    });
 }
