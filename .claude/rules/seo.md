@@ -62,7 +62,7 @@ Two components:
 - Modals — `<dialog>` with focus return.
 - Icon buttons — `aria-label`. Decorative svg — `aria-hidden="true"`.
 - Form fields — `<label>` (visible or `sr-only`).
-- `prefers-reduced-motion` is respected.
+- `prefers-reduced-motion` is respected; anything that moves on its own stops with the "pause animations" button (`ui/MotionToggle`, WCAG 2.2.2).
 
 ## Performance
 - Check Lighthouse (PageSpeed) regularly, not only at the end.

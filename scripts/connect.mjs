@@ -195,10 +195,20 @@ info('Backup address: gets every lead while there is no domain in Resend — the
 const leadEmailTo = await ask('LEAD_EMAIL_TO');
 const leadEmailFrom = await ask('LEAD_EMAIL_FROM (Enter — none until the domain is verified)', { optional: true });
 let githubToken = '';
+let githubTokenExpires = '';
 if (useSanity) {
   info(`GitHub → Settings → Developer settings → Fine-grained tokens → Generate: only ${repo},`);
   info('Repository permissions → Contents: Read and write. Lets Sanity start a deploy on publish.');
   githubToken = await ask('GitHub token for the webhooks', { secret: true });
+  // GitHub answers with the token's expiry date: it goes to .github/webhook-token-expires (a daily reminder in
+  // leads-check.yml before it runs out). A wrong token fails here instead of on the first publish.
+  const gh = await fetch(`https://api.github.com/repos/${repo}`, {
+    headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${githubToken}` },
+  });
+  if (!gh.ok)
+    fail(`GitHub doesn't accept the token for ${repo} (HTTP ${gh.status}): check the repository and Contents access.`);
+  githubTokenExpires = gh.headers.get('github-authentication-token-expiration')?.slice(0, 10) ?? '';
+  ok(githubTokenExpires ? `GitHub token valid until ${githubTokenExpires}` : 'GitHub token without an expiry date');
 }
 
 if (dryRun) {
@@ -318,6 +328,7 @@ if (useSanity) {
     ['api', 'hooks/projects/{projectId}', '--api-version', 'v2021-10-04', '--global'],
     'Listing webhooks',
   );
+  let hookCreated = false;
   for (const [name, dataset, event] of [
     ['GitHub deploy', 'production', 'sanity-publish'],
     ['GitHub deploy staging', 'staging', 'sanity-publish-staging'],
@@ -361,6 +372,12 @@ if (useSanity) {
       `Webhook "${name}"`,
     );
     ok(`webhook "${name}" created`);
+    hookCreated = true;
+  }
+  // The date belongs to the token inside the webhooks: written only when this run created them
+  if (hookCreated && githubTokenExpires) {
+    writeFileSync(file('.github/webhook-token-expires'), `${githubTokenExpires}\n`);
+    ok(`.github/webhook-token-expires: ${githubTokenExpires} (a reminder comes 30 days before)`);
   }
 
   info('Deploying the Studio (first time: Sanity may ask a question)…');
@@ -453,6 +470,6 @@ Next:
   - git checkout dev — all work goes there; main gets only what the client confirmed.
   - Send a test lead on the test site; npm run leads -- --staging shows it.${
     useSanity
-      ? `\n  - The GitHub token in the webhooks expires: note the date and replace it in sanity.io/manage → API → Webhooks.`
+      ? `\n  - The GitHub token in the webhooks expires (the date is in .github/webhook-token-expires): Leads check fails\n    30 days before; then replace it in sanity.io/manage → API → Webhooks (both) and update the date.`
       : ''
   }`);

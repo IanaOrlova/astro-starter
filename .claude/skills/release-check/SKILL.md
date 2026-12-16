@@ -74,8 +74,8 @@ Done once, when the site moves from `*.workers.dev` to the client's domain. **A 
 
 ## 4b. Handover: who keeps watching the site
 Decide with the user whether they support the site after handover, and write the answer in the report.
-- [ ] **Supported:** everything stays. `leads-check.yml` emails the developer (GitHub, a failed run) when a lead wasn't emailed; `LEAD_EMAIL_TO` may stay the developer's.
-- [ ] **Not supported:** GitHub → Actions → Leads check → «Disable workflow» (or the repository is transferred to the client, then GitHub emails them); `LEAD_EMAIL_TO` in both Workers = the client's address (type Secret), otherwise every lead keeps coming to the developer as a hidden copy.
+- [ ] **Supported:** everything stays. `leads-check.yml` emails the developer (GitHub, a failed run) when a lead wasn't emailed and 30 days before the webhook token expires (`.github/webhook-token-expires`); `LEAD_EMAIL_TO` may stay the developer's; the monthly package report (`deps-report.yml`) comes to the developer.
+- [ ] **Not supported:** GitHub → Actions → Leads check → «Disable workflow» (or the repository is transferred to the client, then GitHub emails them); `LEAD_EMAIL_TO` in both Workers = the client's address (type Secret), otherwise every lead keeps coming to the developer as a hidden copy; Package report disabled the same way (GitHub → Actions → Package report → «Disable workflow») unless the repository goes to the client.
 - [ ] The client has their own access: the Cloudflare account (or the Workers moved to it), the Resend account / domain.
 <!-- sanity:start -->
 - [ ] The client is a member of the Sanity project with the Administrator role (the project is on their account).

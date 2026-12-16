@@ -13,7 +13,7 @@ src/
 └─ styles/       # tokens/, global.css
 ```
 
-**Universal `ui/` minimum:** Button, Link, Icon, ContentImage, StaticImage, Input (+ textarea) / Checkbox / RadioGroup, Modal, VideoEmbed, Slider, Pagination, Breadcrumbs.
+**Universal `ui/` minimum:** Button, Link, Icon, ContentImage, StaticImage, Input (+ textarea) / Checkbox / RadioGroup, Modal, VideoEmbed, Slider, Pagination, Breadcrumbs, MotionToggle ("pause animations").
 
 - **Headings and text are plain tags with a text style class**, no wrapper components: `<h1 class="title-h2">`, `<p class="body-md">`. The tag is for SEO, the class is for the look.
 - **Container** is the `.container` class, no component.

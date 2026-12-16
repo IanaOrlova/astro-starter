@@ -85,6 +85,12 @@ const jsonLd = {
     </style>
     <!-- Fluid scaling before first paint: do not change the code (src/scripts/fluid.js) -->
     <script is:inline set:html={fluidScript} />
+    <!-- Paused animations (ui/MotionToggle, src/scripts/motion.ts): restored before first paint, so nothing moves first -->
+    <script is:inline>
+      try {
+        if (sessionStorage.getItem('motion') === 'paused') document.documentElement.dataset.motion = 'paused';
+      } catch {}
+    </script>
     <link rel="preload" href={geistCyrillic} as="font" type="font/woff2" crossorigin />
     {/* sanity:start */}
     {/* Photos come from the Sanity CDN: open the connection before the first <img> is parsed */}

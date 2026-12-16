@@ -1,0 +1,49 @@
+---
+// "Pause animations" button (WCAG 2.2.2): stops everything that moves on its own for the rest of the visit.
+// Mechanism: src/scripts/motion.ts + global.css → "Paused animations". The look comes from the classes passed in
+// (e.g. a footer link style). Both labels are in the markup and CSS shows the right one, so a visit that was
+// paused earlier shows "play" from the first paint. Hidden when the system "reduce motion" setting is on (the
+// animations are off anyway) and without JS (the button would do nothing).
+interface Props extends astroHTML.JSX.ButtonHTMLAttributes {
+  /** Label while animations run */
+  pauseLabel?: string;
+  /** Label while they are paused */
+  playLabel?: string;
+}
+
+const { pauseLabel = 'Зупинити анімацію', playLabel = 'Увімкнути анімацію', class: className, ...rest } = Astro.props;
+---
+
+<button type="button" class:list={['motion-toggle', className]} data-motion-toggle {...rest}>
+  <span class="motion-toggle_pause">{pauseLabel}</span>
+  <span class="motion-toggle_play">{playLabel}</span>
+</button>
+
+<style is:global>
+  @layer components {
+    .motion-toggle {
+      cursor: pointer;
+    }
+
+    .motion-toggle_play,
+    [data-motion='paused'] .motion-toggle_pause {
+      display: none;
+    }
+
+    [data-motion='paused'] .motion-toggle_play {
+      display: inline;
+    }
+
+    @media (prefers-reduced-motion: reduce), (scripting: none) {
+      .motion-toggle {
+        display: none;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { initMotionToggle } from '../../scripts/motion';
+
+  initMotionToggle();
+</script>

@@ -1,0 +1,26 @@
+# Monthly package report: newer versions and known vulnerabilities (scripts/deps-report.mjs). Updates nothing.
+# The report is the run's summary (GitHub → Actions → Package report → the run). The run fails when there is
+# something in the report, so GitHub emails it; a clean month passes quietly. "Run workflow" makes a report at once.
+name: Package report
+
+on:
+  schedule:
+    # The 1st of every month, 06:30 UTC
+    - cron: '30 6 1 * *'
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts
+      # sanity:start
+      - run: npm ci --ignore-scripts
+        working-directory: studio
+      # sanity:end
+      - run: node scripts/deps-report.mjs --check

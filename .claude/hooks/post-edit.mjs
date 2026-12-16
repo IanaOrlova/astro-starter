@@ -75,10 +75,11 @@ function checkCss({ text, line, inline, component }) {
   const clean = stripCssComments(text);
 
   // Cascade layers (rules/css.md → "Layers"): !important is not needed.
-  // Exceptions: prefers-reduced-motion and autofill (we override the browser's own styles).
+  // Exceptions: prefers-reduced-motion, the "pause animations" state (both must stop any component's animation)
+  // and autofill (we override the browser's own styles).
   for (const m of clean.matchAll(/!important/g)) {
     const ctx = openBlocks(clean, m.index).join(' ');
-    if (/prefers-reduced-motion|-webkit-autofill/.test(ctx)) continue;
+    if (/prefers-reduced-motion|data-motion|-webkit-autofill/.test(ctx)) continue;
     issues.push(
       `${rel}:${line + lineAt(clean, m.index) - 1} — !important: not needed, @layer order decides (utilities are stronger anyway). rules/css.md`,
     );

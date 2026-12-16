@@ -108,5 +108,6 @@ Project settings (name, language, address per environment, `noindex` until launc
 <!-- sanity:end -->
 - `npm run connect`: once at project start — Cloudflare, D1, Sanity, GitHub (see README); `-- --dry-run` changes nothing.
 - `npm run leads`: export the saved leads (Cloudflare D1) to CSV in `leads/` (`-- --staging`, `-- --since=YYYY-MM-DD`); needs `npx wrangler login` once.
+- `npm run deps`: package report — newer versions and known vulnerabilities (site and Studio); changes nothing. The same report comes monthly from `deps-report.yml`.
 - `npm run screenshots`: Playwright screenshots 1536 / 768 / 390 → `.cache/screenshots/`.
 - `npm run preview:cf`: build + `wrangler dev` — a local check of the form endpoint (secrets from `.dev.vars`).

@@ -213,6 +213,17 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* Paused animations: the visitor pressed ui/MotionToggle (src/scripts/motion.ts). Every CSS animation jumps to
+     its end at once: marquees and other endless loops stand still, line drawings and reveals show finished.
+     Transitions (hover) stay: they answer the visitor and don't move on their own.
+     !important is the same exception as reduced motion: it must win over any component's animation. */
+  [data-motion='paused'] *,
+  [data-motion='paused'] *::before,
+  [data-motion='paused'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
 
 /* =========================================================
@@ -243,7 +254,8 @@
   /* --- Scroll parallax (desktop only) ---
      [data-parallax] drifts while its section passes through the screen: from +distance to −distance.
      The distance is set by the component: --parallax-x / --parallax-y (fluid sizes).
-     Pure CSS (scroll-driven animation): browsers without support, tablet / mobile and reduced motion get a static image.
+     Pure CSS (scroll-driven animation): browsers without support, tablet / mobile, reduced motion and paused
+     animations (html[data-motion="paused"]) get a static image.
      Uses `translate`, so it combines with an element's own `transform`.
      Ancestors must cut overflow with `overflow: clip`, never `hidden`: hidden makes a scroll container,
      the timeline binds to it instead of the page and the element stops moving. */
@@ -252,11 +264,11 @@
       /* Two rules on purpose: in one rule the build minifier folds animation-timeline into
          the animation shorthand ("animation: … view()"), which browsers reject — and the parallax stops.
          The timeline rule is more specific, so the shorthand's reset doesn't override it. */
-      :where([data-parallax]) {
+      :where(:root:not([data-motion='paused']) [data-parallax]) {
         animation: parallax linear both;
       }
 
-      [data-parallax] {
+      :root:not([data-motion='paused']) [data-parallax] {
         animation-timeline: view();
       }
     }

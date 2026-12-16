@@ -27,6 +27,7 @@ const SANITY_ONLY = [
   'studio',
   'src/lib/sanity',
   'scripts/sanity-seed.mjs',
+  'scripts/token-expiry-check.mjs',
   'scripts/lib/sanity-images.mjs',
   '.claude/rules/sanity.md',
   '.claude/skills/sanity-schema',

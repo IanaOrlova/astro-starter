@@ -12,7 +12,7 @@
 - Reach a component instance through its attribute: `el.closest('[data-slider]')`.
 - **Comments are required** for any custom solution, in English.
 - No `console.log`, warnings or errors in the console in production.
-- Scripts that must run before paint (only `fluid.js`) — `<script is:inline>` in `<head>`. Everything else — a regular `<script>` (Astro makes it a deferred module).
+- Scripts that must run before paint (only `fluid.js` and the paused-animations restore, `src/scripts/motion.ts`) — `<script is:inline>` in `<head>`. Everything else — a regular `<script>` (Astro makes it a deferred module).
 
 ## fluid.js — DO NOT CHANGE
 `src/scripts/fluid.js` (original — `_source/base.js`, lines 2–36) sets `--viewport-width`. Included inline in BaseLayout's `<head>`. Protected by a hook.

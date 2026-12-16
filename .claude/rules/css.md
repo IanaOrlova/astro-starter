@@ -33,7 +33,7 @@ The further right a layer is, the stronger it is, **regardless of selector speci
   </style>
   ```
   CSS outside a layer beats every layer, utilities included. The `post-edit` hook checks this.
-- **No `!important`.** Inside layers it works in reverse (the lower layer wins), so only two exceptions remain in `base`: `prefers-reduced-motion` and `:-webkit-autofill` (we override the browser's own styles). The hook flags any other.
+- **No `!important`.** Inside layers it works in reverse (the lower layer wins), so only three exceptions remain in `base`: `prefers-reduced-motion`, paused animations (`[data-motion='paused']`) and `:-webkit-autofill` (we override the browser's own styles). The hook flags any other.
 - A new library with its own CSS is imported into the `vendor` layer, not as a plain import.
 - `@font-face` (Fontsource) stays outside layers: nothing to conflict with.
 
@@ -105,3 +105,4 @@ Desktop-first, like Webflow. No other breakpoints without a critical need.
 - `will-change: transform` only on elements whose transform actually animates.
 - Simplify on mobile (no parallax).
 - `@media (prefers-reduced-motion: reduce)` — turn off heavy animations.
+- **Pause button** (WCAG 2.2.2): `ui/MotionToggle` (in the footer) sets `html[data-motion="paused"]` for the visit. CSS animations stop by themselves (`global.css` → "Paused animations": they jump to the end); a new scroll-driven effect excludes itself with `:root:not([data-motion='paused'])` like the parallax; a script-driven animation (slider autoplay, counters, GSAP) checks `isMotionPaused()` and listens with `onMotionChange()` (`src/scripts/motion.ts`).

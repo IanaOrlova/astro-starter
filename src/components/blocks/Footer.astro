@@ -2,6 +2,7 @@
 // Footer — a starting point from the template, dark theme: restyle it per the project's design.
 // Logo and address; phone, email and its own menu (settings → "Контакти та футер"); social icons.
 import { sectionHref } from '../../lib/links';
+import MotionToggle from '../ui/MotionToggle.astro';
 import Logo from '../../assets/svg/logo.svg';
 import { SITE } from '../../../site.config.mjs';
 import Facebook from '../../assets/svg/social-facebook.svg';
@@ -68,11 +69,14 @@ const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : undefined;
       </div>
     </div>
 
-    {privacyTitle && (
-      <a href="/privacy" class="body-sm footer_link footer_privacy">
-        {privacyTitle}
-      </a>
-    )}
+    <div class="footer_legal">
+      {privacyTitle && (
+        <a href="/privacy" class="body-sm footer_link">
+          {privacyTitle}
+        </a>
+      )}
+      <MotionToggle class="body-sm footer_link" />
+    </div>
 
     {socials.length > 0 && (
       <ul class="footer_socials" role="list">
@@ -156,8 +160,11 @@ const phoneHref = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : undefined;
       gap: var(--gap-3xl) var(--gap-4xl);
     }
 
-    .footer_privacy {
-      align-self: flex-start;
+    /* The privacy link and the "pause animations" button */
+    .footer_legal {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--gap-lg) var(--gap-3xl);
       margin-top: var(--gap-2xl);
     }
 

@@ -44,7 +44,8 @@ and then: fills the workers.dev address in `site.config.mjs`; creates the lead d
 
 - All work goes to `dev` (the test site `<slug>-staging`, always noindex); `main` (the live site `<slug>`) gets only what the client confirmed. Code only flows dev → main.
 - `.github/workflows/deploy.yml`: a push to `main` / `dev` deploys its Worker; the "Run workflow" button redeploys; with Sanity a publish in the Studio rebuilds its environment. Other branches and pull requests only run the check (`check.yml`).
-- Every lead is saved to D1 before the email; `npm run leads` exports them to CSV (`leads/`, not committed). `leads-check.yml` checks daily that every lead was emailed and fails (GitHub emails you) if not.
+- Every lead is saved to D1 before the email; `npm run leads` exports them to CSV (`leads/`, not committed). `leads-check.yml` checks daily that every lead was emailed and fails (GitHub emails you) if not. With Sanity it also fails 30 days before the GitHub token in the webhooks expires (the date is in `.github/webhook-token-expires`, written by `npm run connect`; the run's log says how to replace the token).
+- `deps-report.yml`: on the 1st of every month a package report (newer versions, known vulnerabilities; `npm run deps` makes it locally). It updates nothing; the run fails when there is something to look at, so GitHub emails the report.
 - Worker secrets: Cloudflare → the Worker → Settings → Variables and Secrets, always type Secret (`.dev.vars.example` lists them).
 - Until launch the whole site is `noindex` (`PRODUCTION_NOINDEX` in `site.config.mjs`; the test site always). Launch on the client's domain: `release-check` → 4a.
 
