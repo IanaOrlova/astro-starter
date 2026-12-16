@@ -8,13 +8,15 @@ Goal — **the client changes texts and images themselves**, without breaking an
 |---|---|---|
 | Branch | `main` | `dev` |
 | Worker | `<slug>` | `<slug>-staging` (`wrangler.jsonc` → `env.staging`) |
-| Dataset | `production` | `staging` |
-| Studio workspace | «<name>» (opens by default) | «<name> — тестовий» |
-| Webhook → GitHub | `sanity-publish` | `sanity-publish-staging` |
+| Dataset | `production` (one, shared) | `production` (read only) |
+| Studio | one workspace, the client edits it | — |
+| Webhook → GitHub | `sanity-publish`: rebuilds both | |
 
-- The build picks the dataset, the address and noindex by `SITE_ENV` (`site.config.mjs`); the Worker reads lead recipients from the dataset of its environment (`SITE_ENV` var of the test Worker), test leads come with «[ТЕСТОВИЙ САЙТ]» in the subject.
-- New fields and seeding: first on `staging` (`SANITY_DATASET=staging npm run sanity:seed`), then on `production` when the change goes to `main`.
-- Refresh test content from live (overwrites staging): `cd studio && npx sanity dataset export production prod.tar.gz && npx sanity dataset import prod.tar.gz staging --replace`. Never the other way round: production is the client's content.
+- **One dataset, like a Webflow CMS shared by the `.webflow.io` address and the live domain:** what the client publishes goes straight to the live site, and the test site shows new code on the client's real content. There is no test Studio and no test dataset (the client must never wonder which one to edit).
+- The build picks the address and noindex by `SITE_ENV` (`site.config.mjs`). The test Worker never mails the client: its leads go only to `LEAD_EMAIL_TO`, with «[ТЕСТОВИЙ САЙТ]» in the subject.
+- **New sections and fields while on `dev`:** `npm run sanity:seed` adds only what is missing (a new section's content appears in the client's dataset, the live site ignores it until the code reaches `main`). Overwriting (`--force`) needs `--yes` and the user's explicit OK: it replaces the client's edits.
+- **Studio deploy goes with `main`:** `cd studio && npm run deploy` when the schema change is merged to `main`, not before, or the client sees fields of a section the live site doesn't have yet. While working on `dev`, run the Studio locally (`cd studio && npm run dev`).
+- Removing or renaming a field: the old values stay in the documents (Sanity keeps unknown fields) until migrated; plan it with the user.
 
 ## Structure
 ```

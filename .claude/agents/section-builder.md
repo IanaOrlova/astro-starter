@@ -18,7 +18,7 @@ You build one section of an Astro website from a Figma frame. The page plan was 
 - Figma MCP: `get_design_context` and `get_screenshot` for your section's nodes only (the main chat already studied the page; the Figma request limit is small). `get_variable_defs` when you need to know which variables are bound.
 - Follow `figma-to-section` steps 3–5 (data and wiring, component, images, content, states), then the self-check with screenshots (`node scripts/screenshots.mjs`; the main chat keeps the dev server running).
 <!-- sanity:start -->
-- Seed to the test dataset only: `SANITY_DATASET=staging npm run sanity:seed`. `production` gets the content when the work goes to `main`.
+- Seed with `npm run sanity:seed` (adds only what is missing; the dataset is the client's live content, the live site ignores the new section until the code reaches `main`). Never `--force`: it overwrites the client's edits. Don't deploy the Studio: it goes out with `main`.
 <!-- sanity:end -->
 - Run `npx astro check` and `npm run build` yourself before you finish: the end-of-turn hook runs only in the main chat. Fix every error.
 
@@ -35,7 +35,7 @@ Short, in English:
 - **Built:** files created / changed (shared components marked as such).
 - **New for later sections:** components, variants, classes and patterns the next sections should reuse.
 <!-- sanity:start -->
-- **Sanity:** schema name, fields, seeded to staging (yes / no).
+- **Sanity:** schema name, fields, seeded (yes / no).
 <!-- sanity:end -->
 - **Self-check:** screenshot paths, the remaining differences from the design and why.
 - **Checks:** `astro check` and build results.

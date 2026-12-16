@@ -1,7 +1,10 @@
 // Initial Sanity content from src/data/* (texts from the Figma design) and the design images,
 // so the client edits ready content instead of filling empty fields.
 // Run: node scripts/sanity-seed.mjs          — creates the documents if missing; adds sections missing in an existing document
-//      node scripts/sanity-seed.mjs --force  — overwrites (the client's edits will be lost!)
+//                                               (safe: never changes what is already there)
+//      node scripts/sanity-seed.mjs --force --yes  — overwrites everything (the client's edits are lost!)
+// There is one dataset, the client's live content (the test site shows it too), so overwriting needs --yes:
+// only after the user explicitly agreed to lose the client's edits there.
 // Token: SANITY_API_WRITE_TOKEN in .env (never goes into code or output).
 // For every new section: add it to SECTIONS (texts come from src/data/home.ts) and its images to SECTION_IMAGES.
 import { createClient } from '@sanity/client';
@@ -26,10 +29,16 @@ if (!token) {
 }
 
 const force = process.argv.includes('--force');
-// SANITY_DATASET=staging npm run sanity:seed — seeds the test dataset instead of the live one
+if (force && !process.argv.includes('--yes')) {
+  console.error(
+    "--force overwrites every document in the client's live content: their edits there are lost.\n" +
+      "Add --yes only after the client's edits are confirmed to go. Without flags the seed only adds what is missing.",
+  );
+  process.exit(1);
+}
 const client = createClient({
   projectId,
-  dataset: process.env.SANITY_DATASET || dataset,
+  dataset,
   apiVersion,
   token,
   useCdn: false,

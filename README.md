@@ -18,7 +18,7 @@ The rules, skills and hooks for Claude live in `.claude/` and `CLAUDE.md`.
 5. `npm run dev` → http://localhost:4321/ (with Sanity, the Studio: `cd studio && npm run dev` → http://localhost:3333/).
 6. Sections from Figma frames — the `figma-to-section` skill. Delete the example section `Intro` when the first real one is done.
 
-With Sanity, the content of a new section is uploaded by `npm run sanity:seed` (`SANITY_API_WRITE_TOKEN` in `.env`, see `.env.example`; `SANITY_DATASET=staging` for the test dataset).
+With Sanity, the content of a new section is uploaded by `npm run sanity:seed` (`SANITY_API_WRITE_TOKEN` in `.env`, see `.env.example`). It only adds what is missing: there is one dataset, the client's live content, shared by the live and the test site.
 
 ## Connect the services: `npm run connect`
 
@@ -38,7 +38,7 @@ Once, right after `npm run setup` and the first commit on `main` (`git add -A &&
 | `LEAD_EMAIL_TO` | the backup recipient (your Resend account email until the client's domain is verified) |
 | GitHub token (Sanity only) | Settings → Developer settings → Fine-grained tokens: this repository only, Contents: Read and write. It expires — note the date |
 
-and then: fills the workers.dev address in `site.config.mjs`; creates the lead databases (live + test) in D1 and their table; with Sanity — the `staging` dataset, a Viewer token for the Worker, the design content in both datasets, two webhooks → GitHub, the Studio deploy; commits, creates `dev` from `main`; builds and deploys both Workers with their secrets; sets the GitHub Actions secrets; pushes `main` and `dev`. It can be run again: what exists is reused.
+and then: fills the workers.dev address in `site.config.mjs`; creates the lead databases (live + test) in D1 and their table; with Sanity — the dataset, a Viewer token for the Worker, the design content, a webhook → GitHub (a publish rebuilds both sites), the Studio deploy; commits, creates `dev` from `main`; builds and deploys both Workers with their secrets; sets the GitHub Actions secrets; pushes `main` and `dev`. It can be run again: what exists is reused.
 
 ## How it runs
 

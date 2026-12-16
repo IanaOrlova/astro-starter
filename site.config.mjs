@@ -7,9 +7,7 @@
 //   production (default) — branch main → Worker "<worker>": the live site;
 //   staging              — branch dev  → Worker "<worker>-staging": work in progress, never indexed.
 // sanity:start
-// With Sanity each environment also reads its own dataset (SITE_DATASET below: production / staging),
-// used by src/lib/sanity/client.ts.
-import { dataset, STAGING_DATASET } from './sanity/env.ts';
+// With Sanity both read the same content (one dataset, sanity/env.ts): the test site shows new code on real content.
 // sanity:end
 
 export const SITE = {
@@ -40,8 +38,3 @@ export const SITE_URL = IS_STAGING ? STAGING_URL : PRODUCTION_URL;
  *  (staging stays hidden anyway) */
 const PRODUCTION_NOINDEX = true;
 export const SITE_NOINDEX = IS_STAGING || PRODUCTION_NOINDEX;
-// sanity:start
-
-/** Sanity dataset the build reads */
-export const SITE_DATASET = IS_STAGING ? STAGING_DATASET : dataset;
-// sanity:end

@@ -15,7 +15,8 @@
 // dropped as a bot; one sign — sent, marked in the subject, so a real person is never lost (autofill can fill the trap,
 // a person can be fast). Dropped and marked submissions are logged
 // (Cloudflare → Workers & Pages → the Worker → Observability → Logs), without personal data.
-// The test Worker (branch dev) has SITE_ENV = "staging" (wrangler.jsonc): its emails say so in the subject.
+// The test Worker (branch dev) has SITE_ENV = "staging" (wrangler.jsonc): its emails say so in the subject and go only
+// to LEAD_EMAIL_TO (the developer): it shares the client's content, and test leads must not reach the client.
 // Storage: every valid lead is saved to D1 (binding LEADS, table "leads" from migrations/) BEFORE the email, and its
 // email_status is updated after (sent / failed). A saved lead is never lost: if the email fails, the visitor still gets
 // "ok" and the lead waits in the database (export: npm run leads). Without the binding or if D1 fails — email only.
@@ -243,9 +244,10 @@ export async function handleLead(request: Request, env: Env): Promise<Response> 
     return finish('failed', 'config');
   }
 
-  // Main recipients (CMS); the backup address gets a hidden copy (or everything, when Sanity has none)
+  // Main recipients (CMS); the backup address gets a hidden copy (or everything, when Sanity has none).
+  // The test site never mails the client: only the backup address.
   const staging = env.SITE_ENV === 'staging';
-  const main = await mainRecipients({ staging, token: env.SANITY_API_READ_TOKEN });
+  const main = staging ? [] : await mainRecipients({ token: env.SANITY_API_READ_TOKEN });
   const to = main.length ? main : backup;
   const bcc = main.length ? backup.filter((address) => !main.includes(address)) : [];
   if (!to.length) {

@@ -1,10 +1,10 @@
 // Connects a freshly set up project to its services, once, right after `npm run setup` and the first commit:
 //   Cloudflare — the workers.dev subdomain into site.config.mjs; D1 databases (live + test) into wrangler.jsonc
 //                and their table; both Workers deployed with their secrets;
-//   Sanity     — (with a CMS) the staging dataset, a Viewer token for the Worker, the design content seeded into
-//                both datasets, two webhooks → GitHub, the Studio deployed (its appId into studio/sanity.cli.ts);
+//   Sanity     — (with a CMS) the production dataset (one for both sites), a Viewer token for the Worker, the design
+//                content seeded, a webhook → GitHub, the Studio deployed (its appId into studio/sanity.cli.ts);
 //   GitHub     — branch dev from main, both pushed; Actions secrets CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID.
-// Safe to run again: whatever already exists (databases, dataset, webhooks, branch) is found and reused.
+// Safe to run again: whatever already exists (databases, dataset, webhook, branch) is found and reused.
 //
 // Run: npm run connect             — asks for the keys (input hidden), then does everything above
 //      npm run connect -- --dry-run — only checks access and prints what it would do, changes nothing
@@ -218,8 +218,8 @@ if (dryRun) {
     `create or reuse the D1 databases ${dbNames.production} and ${dbNames.staging}, apply migrations/`,
     ...(useSanity
       ? [
-          'create the staging dataset if missing, a Viewer token for the Worker, seed both datasets',
-          'create the webhooks "GitHub deploy" and "GitHub deploy staging" if missing',
+          'create the production dataset if missing, a Viewer token for the Worker, seed the content',
+          'create the webhook "GitHub deploy" if missing (a publish rebuilds both sites)',
           'deploy the Studio and write its appId to studio/sanity.cli.ts',
         ]
       : []),
@@ -277,11 +277,12 @@ for (const env of ['production', 'staging']) {
 // ======================================================================================
 let sanityReadToken = '';
 if (useSanity) {
-  step('Sanity: datasets, tokens, content, webhooks, Studio');
+  step('Sanity: dataset, tokens, content, webhook, Studio');
   const datasets = sanityJson(['api', 'projects/{projectId}/datasets', '--global'], 'Listing datasets').map(
     (d) => d.name,
   );
-  for (const name of ['production', 'staging']) {
+  // One dataset: the live and the test site show the same content (sanity/env.ts)
+  for (const name of ['production']) {
     if (datasets.includes(name)) {
       ok(`dataset ${name} exists`);
     } else {
@@ -312,16 +313,14 @@ if (useSanity) {
 
   // Seed with a temporary Editor token, deleted right after: nothing is written to .env
   const seedToken = newToken(`connect: seed (temporary)`, 'editor');
-  for (const dataset of ['production', 'staging']) {
-    const seeded = run(process.execPath, [file('scripts/sanity-seed.mjs')], {
-      env: { SANITY_API_WRITE_TOKEN: seedToken.key, SANITY_DATASET: dataset },
-    });
-    if (seeded.status !== 0) {
-      sanity(['tokens', 'delete', seedToken.id, '-y']);
-      fail(`Seeding ${dataset} failed:\n${(seeded.stderr || seeded.stdout).slice(-1500)}`);
-    }
-    ok(`content seeded (${dataset})`);
+  const seeded = run(process.execPath, [file('scripts/sanity-seed.mjs')], {
+    env: { SANITY_API_WRITE_TOKEN: seedToken.key },
+  });
+  if (seeded.status !== 0) {
+    sanity(['tokens', 'delete', seedToken.id, '-y']);
+    fail(`Seeding failed:\n${(seeded.stderr || seeded.stdout).slice(-1500)}`);
   }
+  ok('content seeded');
   sanity(['tokens', 'delete', seedToken.id, '-y']);
 
   const hooks = sanityJson(
@@ -331,7 +330,6 @@ if (useSanity) {
   let hookCreated = false;
   for (const [name, dataset, event] of [
     ['GitHub deploy', 'production', 'sanity-publish'],
-    ['GitHub deploy staging', 'staging', 'sanity-publish-staging'],
   ]) {
     if (hooks.some((h) => h.name === name && !h.deletedAt)) {
       ok(`webhook "${name}" exists`);

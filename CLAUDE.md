@@ -3,7 +3,7 @@
 # Project: Astro + Sanity website
 
 Stack: **Astro** (static build, SSG) + **Sanity** (CMS; the Studio is a separate app in `studio/`, hosted by Sanity at `<slug>.sanity.studio`, the site's `/admin` redirects there) + **Cloudflare Workers** (static assets + the form endpoint in `worker/`, email via Resend; `wrangler.jsonc`), deployed by **GitHub Actions** (`.github/workflows/deploy.yml`: a push to `main` / `dev`, the "Run workflow" button or a publish in Sanity → check + build + deploy; other branches only check).
-**Two environments:** `main` → the live site (Worker `<slug>`, dataset `production`); `dev` → the test site (Worker `<slug>-staging`, dataset `staging`, always noindex). Work in progress goes to `dev`, `main` gets only what the user confirmed. The environment is chosen by `SITE_ENV` (`site.config.mjs`). Design comes from **Figma** via Figma MCP.
+**Two environments:** `main` → the live site (Worker `<slug>`, dataset `production`); `dev` → the test site (Worker `<slug>-staging`, always noindex). **With Sanity, one dataset for both**: the test site shows the client's real content, a publish rebuilds both, there is no test Studio. Work in progress goes to `dev`, `main` gets only what the user confirmed. The environment is chosen by `SITE_ENV` (`site.config.mjs`). Design comes from **Figma** via Figma MCP.
 <!-- sanity:end -->
 <!-- static:start -->
 # Project: Astro website (no CMS)
@@ -104,7 +104,7 @@ Project settings (name, language, address per environment, `noindex` until launc
 - `npm run build`: build. `npx astro check`: type and template check.
 - `npm run tokens`: tokens from `design/figma-variables.json`.
 <!-- sanity:start -->
-- `npm run sanity:seed`: upload the design content from `src/data` to Sanity (token in `.env`; `SANITY_DATASET=staging` for the test dataset).
+- `npm run sanity:seed`: upload the design content from `src/data` to Sanity (token in `.env`; adds only what is missing; overwriting with `--force` needs `--yes` and the user's OK: it is the client's live content).
 <!-- sanity:end -->
 - `npm run connect`: once at project start — Cloudflare, D1, Sanity, GitHub (see README); `-- --dry-run` changes nothing.
 - `npm run leads`: export the saved leads (Cloudflare D1) to CSV in `leads/` (`-- --staging`, `-- --since=YYYY-MM-DD`); needs `npx wrangler login` once.
