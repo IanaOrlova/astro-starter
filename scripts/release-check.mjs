@@ -6,15 +6,18 @@
 //   npm run release-check                  build + all checks
 //   npm run release-check -- --no-build    check the existing dist/ (build it yourself first)
 //   npm run release-check -- --no-browser  skip the console check (no Chromium needed)
+//   node scripts/release-check.mjs --no-build --ci   in the Deploy workflow: leftovers are only 🟡, the report also
+//                                                    goes to the run's summary page on GitHub
 //
 // Environment: the test site when SITE_ENV=staging or the current git branch is dev, else the live site.
-// Template leftovers block only the live site: on the test site they are expected while the project is built.
+// Template leftovers block only the final check of the live site: on the test site and in CI (--ci) they are 🟡,
+// expected while the project is built.
 // HTML rules: .htmlvalidate.json. no-redundant-role is off on purpose: lists get role="list" because Safari's
 // VoiceOver stops announcing a <ul> without markers as a list.
 // Exit code 1 when anything blocks the handover (🔴): the Deploy workflow can rely on it.
 // Lighthouse, screenshots at 8 widths and the manual checklist stay in the skill.
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import path from 'node:path';
@@ -25,6 +28,7 @@ const dist = path.join(root, 'dist');
 const args = process.argv.slice(2);
 const noBuild = args.includes('--no-build');
 const noBrowser = args.includes('--no-browser');
+const ci = args.includes('--ci');
 
 const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
 let staging = process.env.SITE_ENV ? process.env.SITE_ENV === 'staging' : branch === 'dev';
@@ -39,8 +43,8 @@ function add(level, message, page = '') {
   if (page) pages.add(page);
   findings[level].set(message, pages);
 }
-/** Template leftovers: block the live site, only a warning on the test site. */
-const leftover = (message) => add(staging ? 'fix' : 'block', `Остаток шаблона: ${message}`);
+/** Template leftovers: block the final check of the live site, only a warning on the test site and in CI. */
+const leftover = (message) => add(staging || ci ? 'fix' : 'block', `Остаток шаблона: ${message}`);
 
 // ---------------------------------------------------------------------------
 // 1. Build
@@ -323,6 +327,9 @@ lines.push(`Проверено: ${done.join(', ')}.`);
 lines.push('Дальше по скиллу release-check: Lighthouse, скриншоты на 8 ширинах, ручной чек-лист.');
 const report = lines.join('\n');
 console.log('\n' + report);
+// GitHub Actions: the same report on the run's summary page (Markdown: a blank line before each list)
+if (ci && process.env.GITHUB_STEP_SUMMARY)
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, report.replace(/\n {2}- /g, '\n- ').replace(/^(.+: \d+)\n-/gm, '$1\n\n-') + '\n');
 mkdirSync(path.join(root, '.cache'), { recursive: true });
 writeFileSync(path.join(root, '.cache/release-check.md'), report + '\n');
 process.exit(findings.block.size ? 1 : 0);

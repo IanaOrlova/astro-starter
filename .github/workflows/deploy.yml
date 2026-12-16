@@ -62,15 +62,37 @@ jobs:
       - run: npm run build
         env:
           SITE_ENV: ${{ env.STAGING == 'true' && 'staging' || 'production' }}
+      # Release check of the built site (scripts/release-check.mjs, the report is on the run's summary page).
+      # Chromium for the console check: cached, downloaded again only when the Playwright version changes.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: playwright-
+      - run: npx playwright install --with-deps --only-shell chromium
+      # 🔴 found: the test site and a content publish in Sanity still deploy (the run ends red, see the last step);
+      # our own code on main (a push, "Run workflow") doesn't: the live site stays as it was until the fix.
+      - id: check
+        continue-on-error: true
+        run: node scripts/release-check.mjs --no-build --ci
+        env:
+          SITE_ENV: ${{ env.STAGING == 'true' && 'staging' || 'production' }}
       # New tables / columns of the lead database (migrations/) before the code that uses them; already applied
       # migrations are skipped, so this is a no-op on most deploys. The token needs Account · D1 · Edit.
-      - uses: cloudflare/wrangler-action@v4
+      - if: steps.check.outcome == 'success' || env.STAGING == 'true' || github.event_name == 'repository_dispatch'
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: ${{ env.STAGING == 'true' && 'd1 migrations apply LEADS --remote --env staging' || 'd1 migrations apply LEADS --remote' }}
-      - uses: cloudflare/wrangler-action@v4
+      - if: steps.check.outcome == 'success' || env.STAGING == 'true' || github.event_name == 'repository_dispatch'
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: ${{ env.STAGING == 'true' && 'deploy --env staging' || 'deploy' }}
+      # The run ends red (GitHub emails the author) when the check found 🔴, deployed or not
+      - if: steps.check.outcome == 'failure'
+        run: |
+          echo "::error::Release check: blocking issues (🔴), see the report on the run's summary page. ${{ (env.STAGING == 'true' || github.event_name == 'repository_dispatch') && 'Deployed anyway.' || 'Not deployed: the live site stays as it was.' }}"
+          exit 1

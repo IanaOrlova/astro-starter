@@ -56,3 +56,5 @@ Tokens, fonts, the logo, the favicon and icons, `SITE.themeColor`, and the look 
 ## Before handover: `npm run release-check`
 
 Builds the site and checks the built pages: HTML, links and anchors, images, meta, sitemap / robots / noindex, template leftovers, the browser console. The report is in Russian, in the terminal and `.cache/release-check.md`; anything 🔴 makes it fail. Lighthouse, screenshots and the manual checklist are in the `release-check` skill.
+
+The same check runs on every deploy (`.github/workflows/deploy.yml`), with template leftovers only 🟡; the report is on the run's summary page in GitHub Actions. On 🔴 the run ends red and GitHub emails you; the test site and a content publish in Sanity still deploy, our own code on `main` doesn't (the live site stays as it was until the fix).
