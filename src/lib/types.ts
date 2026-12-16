@@ -8,6 +8,15 @@ import type { PortableTextBlock } from './portable-text';
 
 export type { ContentImage };
 
+/** A YouTube / Vimeo video (ui/VideoEmbed); Sanity object "video" */
+export interface VideoData {
+  url?: string;
+  /** What the video is about: the play button's and the player's name for screen readers */
+  title?: string;
+  /** Own cover; without it YouTube gives its frame, Vimeo needs one */
+  cover?: ContentImage;
+}
+
 /** Section color themes = modes of the Figma "Color" collection (tokens/theme.css) */
 export type SectionTheme = 'default' | 'light' | 'dark';
 

@@ -10,6 +10,9 @@ const image = /* groq */ `{
   asset->{ _id, url, metadata { dimensions, lqip } }
 }`;
 
+/** Video object (ui/VideoEmbed): use as  myVideo${video}  in a section projection */
+export const video = /* groq */ `{ url, title, cover${image} }`;
+
 const homePageQuery = /* groq */ `*[_id == "homePage"][0]{
   intro{ ..., image${image} },
   seo{ ..., ogImage${image} }

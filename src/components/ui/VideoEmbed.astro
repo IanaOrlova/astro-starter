@@ -1,0 +1,180 @@
+---
+// YouTube / Vimeo video (rules/scripts.md → Video). The player (a heavy iframe) loads only when needed:
+//   mode "cover" (default) — a cover with a play button; a click puts the player in its place;
+//   mode "modal"           — a click opens the player in the one shared video dialog (ui/VideoModal, in BaseLayout);
+//   mode "embed"           — no cover: the player appears 300px before the block reaches the screen.
+// Cover: the client's own (Sanity), else YouTube's frame. Vimeo gives none by link: without a cover the block
+// shows a plain background with the play button (and the build warns); the Sanity field asks for a cover too.
+// Script: src/scripts/video.ts.
+import ContentImage from './ContentImage.astro';
+import Icon from './Icon.astro';
+import { parseVideo, youtubeThumbnail } from '../../lib/video';
+import type { VideoData } from '../../lib/types';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  video?: VideoData;
+  mode?: 'cover' | 'modal' | 'embed';
+  /** Width : height of the player */
+  ratio?: string;
+  /** Cover width on screen, e.g. "(max-width: 479px) 100vw, 50vw" */
+  sizes?: string;
+  /** Start of the play button's name for screen readers; the video title follows */
+  playLabel?: string;
+}
+
+const {
+  video,
+  mode = 'cover',
+  ratio = '16 / 9',
+  sizes = '(max-width: 991px) 100vw, 60vw',
+  playLabel = 'Відтворити відео',
+  class: className,
+  style,
+  ...rest
+} = Astro.props;
+
+const source = parseVideo(video?.url ?? undefined);
+const title = video?.title?.trim() || Astro.locals.pageTitle || 'Відео';
+const hasCover = Boolean(video?.cover && ('asset' in video.cover ? video.cover.asset : true));
+const thumbnail = !hasCover && source?.provider === 'youtube' ? await youtubeThumbnail(source.id) : undefined;
+if (source?.provider === 'vimeo' && !hasCover) {
+  // Build-time note (not the browser console): a Vimeo video looks bare without its own cover
+  console.warn(`VideoEmbed: the Vimeo video ${video?.url} has no cover — add one in Sanity (field "Обкладинка").`);
+}
+---
+
+{
+  source && (
+    <div
+      class:list={['video-embed', className]}
+      style={`--video-ratio: ${ratio};${style ?? ''}`}
+      data-video
+      data-video-title={title}
+      {...rest}
+    >
+      {mode === 'embed' ? (
+        <div class="video-embed_frame" data-video-lazy data-video-url={source.embedUrl.replace('autoplay=1', 'autoplay=0')} />
+      ) : (
+        <button
+          type="button"
+          class="video-embed_cover"
+          aria-label={`${playLabel}: ${title}`}
+          data-video-play={mode === 'cover' ? '' : undefined}
+          data-video-open={mode === 'modal' ? '' : undefined}
+          data-modal-open={mode === 'modal' ? 'video-modal' : undefined}
+          data-video-url={source.embedUrl}
+        >
+          {hasCover ? (
+            <ContentImage image={video?.cover} sizes={sizes} contextAlt={title} class="video-embed_image" aria-hidden="true" />
+          ) : (
+            thumbnail && (
+              <img
+                src={thumbnail}
+                alt=""
+                aria-hidden="true"
+                class="video-embed_image"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                width="1280"
+                height="720"
+              />
+            )
+          )}
+          <span class="video-embed_play">
+            <Icon name="play" size="md" />
+          </span>
+        </button>
+      )}
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .video-embed {
+      position: relative;
+      aspect-ratio: var(--video-ratio);
+      overflow: clip;
+      border-radius: var(--border-radius-sm);
+      /* Seen only without a cover (Vimeo) and while the player loads */
+      background-color: var(--text-default-primary);
+    }
+
+    .video-embed_cover,
+    .video-embed_frame,
+    .video-embed iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-embed_cover {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    .video-embed_image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: scale var(--duration-slow) var(--ease-out);
+    }
+
+    .video-embed_play {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--size-80);
+      height: var(--size-80);
+      padding-left: var(--size-4);
+      border-radius: var(--border-radius-full);
+      background-color: var(--bg-card-white);
+      color: var(--text-default-primary);
+      transition:
+        scale var(--duration-fast) var(--ease-out),
+        background-color var(--duration-fast) var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      .video-embed_cover:hover .video-embed_play {
+        scale: 1.08;
+      }
+
+      .video-embed_cover:hover .video-embed_image {
+        scale: 1.03;
+      }
+    }
+
+    .video-embed_cover:active .video-embed_play {
+      scale: 0.96;
+    }
+
+    .video-embed_cover:focus-visible {
+      outline: 2px solid var(--stroke-brand);
+      outline-offset: -4px;
+    }
+
+    @media (max-width: 479px) {
+      .video-embed_play {
+        width: var(--size-56);
+        height: var(--size-56);
+      }
+    }
+  }
+</style>
+
+<script>
+  import { initVideos } from '../../scripts/video';
+
+  initVideos();
+</script>

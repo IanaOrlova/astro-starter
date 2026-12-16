@@ -1,0 +1,43 @@
+---
+// The one video dialog of the site (rules/scripts.md → Video): every <VideoEmbed mode="modal"> opens it.
+// The player address is put into the iframe on open and removed on close (the video stops). Lives in BaseLayout.
+// Script: src/scripts/video.ts.
+import Modal from './Modal.astro';
+
+interface Props {
+  closeLabel?: string;
+}
+
+const { closeLabel } = Astro.props;
+---
+
+<Modal id="video-modal" class="video-modal" closeLabel={closeLabel} data-video-modal>
+  <div class="video-modal_frame" data-video-modal-frame></div>
+</Modal>
+
+<style is:global>
+  @layer components {
+    .video-modal .modal_box {
+      width: min(100%, calc((100svh - var(--size-80) * 2) * 16 / 9));
+      padding: 0;
+      background: none;
+    }
+
+    .video-modal .modal_close {
+      top: calc(var(--size-40) * -1);
+      right: 0;
+      color: var(--bg-card-white);
+    }
+
+    .video-modal_frame {
+      aspect-ratio: 16 / 9;
+      background-color: var(--text-default-primary);
+    }
+
+    .video-modal_frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  }
+</style>

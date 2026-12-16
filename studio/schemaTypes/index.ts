@@ -6,6 +6,7 @@ import { button } from './objects/button';
 import { leadForm } from './objects/leadForm';
 import { navItem } from './objects/navItem';
 import { seo } from './objects/seo';
+import { video } from './objects/video';
 import { intro } from './sections/intro';
 
 export const schemaTypes = [
@@ -21,6 +22,7 @@ export const schemaTypes = [
   navItem,
   leadForm,
   seo,
+  video,
 ];
 
 /** Singleton documents: exist in a single instance, can't be created again or deleted */

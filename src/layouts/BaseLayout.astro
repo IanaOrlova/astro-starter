@@ -10,6 +10,7 @@ import geistCyrillic from '@fontsource-variable/geist/files/geist-cyrillic-wght-
 import Header from '../components/blocks/Header.astro';
 import Footer from '../components/blocks/Footer.astro';
 import RequestModal from '../components/blocks/RequestModal.astro';
+import VideoModal from '../components/ui/VideoModal.astro';
 import { getPrivacyPage, getSettings, getShareImage } from '../lib/content';
 import type { SeoData } from '../lib/types';
 import { SITE, SITE_NOINDEX } from '../../site.config.mjs';
@@ -146,6 +147,8 @@ const jsonLd = {
       {!hideFooter && <Footer settings={settings} privacyTitle={privacy.title || 'Політика конфіденційності'} />}
     </div>
     <RequestModal title={settings.requestPopup?.title} text={settings.requestPopup?.text} form={settings.leadForm} />
+    {/* The one dialog for every VideoEmbed mode="modal" (empty until a video is opened) */}
+    <VideoModal />
 
     <script>
       // Global scripts: smooth scroll, menu, header, forms, line drawing

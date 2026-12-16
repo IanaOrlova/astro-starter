@@ -1,0 +1,179 @@
+---
+// Slider on Swiper (rules/scripts.md → Sliders). Slides are the slot's <li> items: <Slider><li>…</li></Slider>.
+// - Slides per view per breakpoint: perView="3/2/1" (desktop / tablet / mobile), like the class methodology.
+// - The gap comes from CSS (--slider-gap, a fluid token), re-read on resize: Swiper only takes px.
+// - Arrows are disabled on the first and last slide (not with loop). Keyboard arrows move it; A11y module:
+//   a focused slide outside the view scrolls into it; slides keep the list role.
+// - autoplay (ms): stops on hover, with the "pause animations" button and with the system "reduce motion" setting.
+// - Without JS (or before it loads) the list is a horizontal scroll with snapping, the same slide widths: no jump.
+// Swiper's CSS goes to the vendor layer (rules/css.md → Layers).
+import Icon from './Icon.astro';
+
+interface Props extends astroHTML.JSX.HTMLAttributes {
+  /** Name of the slider for screen readers, e.g. "Відгуки клієнтів" */
+  label: string;
+  /** Slides per view: desktop / tablet / mobile, e.g. "3/2/1"; one number — everywhere */
+  perView?: string;
+  loop?: boolean;
+  /** Autoplay delay in ms; 0 — off */
+  autoplay?: number;
+  prevLabel?: string;
+  nextLabel?: string;
+}
+
+const {
+  label,
+  perView = '3/2/1',
+  loop = false,
+  autoplay = 0,
+  prevLabel = 'Попередній слайд',
+  nextLabel = 'Наступний слайд',
+  class: className,
+  ...rest
+} = Astro.props;
+const [desktop, tablet = desktop, mobile = tablet] = perView.split('/').map(Number);
+---
+
+<div
+  class:list={['slider', className]}
+  role="region"
+  aria-roledescription="carousel"
+  aria-label={label}
+  style={`--slider-per-view-d: ${desktop}; --slider-per-view-t: ${tablet}; --slider-per-view-m: ${mobile}`}
+  data-slider
+  data-per-view={`${desktop}/${tablet}/${mobile}`}
+  data-loop={loop ? '' : undefined}
+  data-autoplay={autoplay > 0 ? autoplay : undefined}
+  {...rest}
+>
+  <div class="slider_viewport swiper" data-slider-viewport>
+    <ul class="slider_list swiper-wrapper" role="list" data-slider-list>
+      <slot />
+    </ul>
+  </div>
+  <div class="slider_nav">
+    <button type="button" class="slider_arrow type--prev" aria-label={prevLabel} data-slider-prev>
+      <Icon name="chevron-right" size="md" />
+    </button>
+    <button type="button" class="slider_arrow" aria-label={nextLabel} data-slider-next>
+      <Icon name="chevron-right" size="md" />
+    </button>
+  </div>
+</div>
+
+<style is:global>
+  @import 'swiper/css' layer(vendor);
+
+  @layer components {
+    .slider {
+      --slider-gap: var(--gap-lg);
+      --slider-per-view: var(--slider-per-view-d);
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-2xl);
+    }
+
+    @media (max-width: 991px) {
+      .slider {
+        --slider-per-view: var(--slider-per-view-t);
+      }
+    }
+
+    @media (max-width: 479px) {
+      .slider {
+        --slider-per-view: var(--slider-per-view-m);
+      }
+    }
+
+    /* Swiper's CSS centers .swiper with auto margins: in a flex column that drops the stretch and the slider
+       grows to the width of all slides. A full width keeps it inside its parent */
+    .slider_viewport {
+      width: 100%;
+      min-width: 0;
+      margin-inline: 0;
+    }
+
+    /* column-gap: the no-JS layout; row-gap: the value the script reads for Swiper (a single row ignores it) */
+    .slider_list {
+      gap: var(--slider-gap);
+    }
+
+    /* Before Swiper starts (and without JS): a scroll row with the same slide widths */
+    .slider_viewport:not(.swiper-initialized) {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .slider_viewport:not(.swiper-initialized) .slider_list > * {
+      flex: 0 0 calc((100% - var(--slider-gap) * (var(--slider-per-view) - 1)) / var(--slider-per-view));
+      scroll-snap-align: start;
+    }
+
+    /* Swiper sets the gap itself (margin-right) once it runs */
+    .slider_viewport.swiper-initialized .slider_list {
+      column-gap: 0;
+    }
+
+    .slider_list > * {
+      height: auto;
+    }
+
+    .slider_nav {
+      display: flex;
+      gap: var(--gap-sm);
+    }
+
+    /* No arrows while every slide fits (Swiper locks the navigation) and without JS */
+    .slider_nav:has(.swiper-button-lock),
+    .slider:not(:has(.swiper-initialized)) .slider_nav {
+      display: none;
+    }
+
+    .slider_arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--size-48);
+      height: var(--size-48);
+      border: max(1px, var(--border-width-sm)) solid currentColor;
+      border-radius: var(--border-radius-full);
+      color: var(--text-default-primary);
+      transition:
+        background-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out),
+        opacity var(--duration-fast) var(--ease-out);
+    }
+
+    .slider_arrow.type--prev .icon {
+      rotate: 180deg;
+    }
+
+    @media (hover: hover) {
+      .slider_arrow:not(:disabled):hover {
+        background-color: var(--text-default-primary);
+        color: var(--bg-section);
+      }
+    }
+
+    .slider_arrow:active:not(:disabled) {
+      scale: 0.94;
+    }
+
+    .slider_arrow:focus-visible {
+      outline: 2px solid var(--stroke-brand);
+      outline-offset: 2px;
+    }
+
+    .slider_arrow:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+  }
+</style>
+
+<script>
+  import { initSliders } from '../../scripts/slider';
+
+  initSliders();
+</script>

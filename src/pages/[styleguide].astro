@@ -12,10 +12,17 @@ import Link from '../components/ui/Link.astro';
 import Marquee from '../components/ui/Marquee.astro';
 import Pagination from '../components/ui/Pagination.astro';
 import RadioGroup from '../components/ui/RadioGroup.astro';
+import Slider from '../components/ui/Slider.astro';
+import VideoEmbed from '../components/ui/VideoEmbed.astro';
 
 export function getStaticPaths() {
   return import.meta.env.DEV ? [{ params: { styleguide: 'styleguide' } }] : [];
 }
+
+const slides = Array.from({ length: 7 }, (_, i) => i + 1);
+// Public test videos: YouTube with its own frame as the cover; Vimeo without a cover (shows the warning case)
+const youtube = { url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', title: 'Big Buck Bunny' };
+const vimeo = { url: 'https://vimeo.com/76979871', title: 'Vimeo без обкладинки' };
 
 const icons = Object.keys(import.meta.glob('../assets/svg/*.svg')).map((key) => key.replace(/^.*\/|\.svg$/g, ''));
 ---
@@ -92,6 +99,33 @@ const icons = Object.keys(import.meta.glob('../assets/svg/*.svg')).map((key) => 
     </section>
 
     <section class="styleguide_block">
+      <h2 class="title-h4">Slider</h2>
+      <Slider label="Приклад слайдера" perView="3/2/1">
+        {slides.map((n) => (
+          <li class="styleguide_slide">
+            <p class="title-h4">Слайд {n}</p>
+          </li>
+        ))}
+      </Slider>
+      <Slider label="Нескінченний з автопрокруткою" perView="4/2/1" loop autoplay={3000}>
+        {slides.map((n) => (
+          <li class="styleguide_slide">
+            <p class="title-h4">Loop {n}</p>
+          </li>
+        ))}
+      </Slider>
+    </section>
+
+    <section class="styleguide_block">
+      <h2 class="title-h4">VideoEmbed</h2>
+      <div class="styleguide_videos">
+        <VideoEmbed video={youtube} />
+        <VideoEmbed video={youtube} mode="modal" />
+        <VideoEmbed video={vimeo} />
+      </div>
+    </section>
+
+    <section class="styleguide_block">
       <h2 class="title-h4">Marquee</h2>
       <Marquee class="title-h3">
         <span>Бігучий рядок</span>
@@ -125,6 +159,27 @@ const icons = Object.keys(import.meta.glob('../assets/svg/*.svg')).map((key) => 
       flex-wrap: wrap;
       align-items: center;
       gap: var(--gap-lg) var(--gap-2xl);
+    }
+
+    .styleguide_slide {
+      display: flex;
+      align-items: flex-end;
+      height: calc(220 / 16 * 1rem * var(--fluid-scale));
+      padding: var(--gap-lg);
+      border-radius: var(--border-radius-sm);
+      background-color: var(--bg-section);
+    }
+
+    .styleguide_videos {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--gap-lg);
+    }
+
+    @media (max-width: 991px) {
+      .styleguide_videos {
+        grid-template-columns: 1fr;
+      }
     }
 
     .styleguide_form {

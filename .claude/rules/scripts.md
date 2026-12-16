@@ -82,9 +82,13 @@ Only `<dialog>` (`showModal()` / `close()`), closes on Esc, backdrop click and t
 - Only `<iframe>` (via `VideoEmbed`), no embedded players.
 - The iframe is created only: on cover click, when a modal opens, or 300px before entering the viewport (IntersectionObserver `rootMargin: '300px'`).
 - **One `<dialog>` modal for all videos:** the url is put into the iframe on open from `data-video-url`.
+- Ready: `ui/VideoEmbed` (`mode` cover / modal / embed; YouTube via youtube-nocookie, Vimeo with `dnt=1`), `ui/VideoModal` (in BaseLayout), `src/scripts/video.ts`, `src/lib/video.ts`. Sanity object `video` (link, title, cover): a YouTube cover comes from YouTube when none is uploaded, **a Vimeo video needs its own cover** (Sanity shows an error, the build warns).
 
 ## Sliders
 SwiperJS from npm. Arrows get a disabled state on the first and last slide. Swiper CSS goes into the `vendor` layer (`rules/css.md` → "Layers").
+- Ready: `ui/Slider` (`<Slider label="…" perView="3/2/1" loop autoplay={5000}>` with `<li>` slides) + `src/scripts/slider.ts`. Start from it; a new effect goes there as an option, not as a second slider.
+- Swiper's CSS centers `.swiper` with auto margins: inside a flex column it then grows to the width of all slides — the viewport gets `width: 100%`.
+- Autoplay stops on hover, with the "pause animations" button and with the system reduced motion.
 - Looped sliders (agreed in the plan) have no disabled arrows.
 - Swiper's `A11y` module: keyboard focus on a slide outside the visible area scrolls it into view. When the slides are `<li>` of a list, set `a11y: { slideRole: 'listitem' }` (the default role `group` breaks the list).
 - `spaceBetween` takes px: for a fluid gap read it from CSS (e.g. a `column-gap` token on the container) and re-read it on `beforeResize`.
